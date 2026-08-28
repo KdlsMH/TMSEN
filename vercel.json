@@ -10,14 +10,6 @@
     {
       "source": "/",
       "destination": "/index.html"
-    },
-    {
-      "source": "/ko",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/en",
-      "destination": "/en/index.html"
     }
   ],
   "headers": [

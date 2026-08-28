@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       localStorage.setItem("agentic_tasks", JSON.stringify(tasks));
     } catch {
-      showToast("브라우저 임시 저장에 실패했습니다. 배포 저장을 이용해 주세요.");
+      showToast("Failed to save a temporary draft in the browser. Please use the deploy save instead.");
     }
   };
   let workerSession = {
@@ -57,29 +57,29 @@ document.addEventListener("DOMContentLoaded", () => {
     // Overwrite default seed task to keep it fresh and perfectly matched
     const defaultTask = {
       id: "task-seed-101",
-      title: "폐 X-Ray 영상 판독을 통한 종양 의심 병변 진단",
+      title: "Suspected Tumor Lesion Diagnosis from Chest X-Ray Review",
       category: "medical",
       reward: "2.50",
       timeLimitMinutes: "15",
-      description: `### ?? 작업 개요
-우리는 "폐 X-Ray 영상 판독" 관련 학습 데이터를 구축하고 있습니다. 목표는 제공된 흉부 방사선 사진에서 종양 의심 조직이나 이상 병변을 세밀하게 판독하고 정확히 분류하는 것입니다.
+      description: `### Task Overview
+We are building training data for "chest X-ray review." The goal is to carefully review the provided chest radiographs and accurately classify suspected tumor tissue or abnormal lesions.
 
-### ?? 상세 가이드라인 & 분류 수칙
-1. 제공된 X-ray 스캔 이미지를 최대한 신중하게 검토하십시오. 미세하게 분포하는 조직의 이상 음영이나 불규칙한 밀도 차이를 관찰하십시오.
-2. 분석 대상의 내부 형상을 파악하여 가장 올바르고 정교한 분류 옵션(정상, 이상 발견, 판독 불가)을 선택해 주십시오.
-3. 이미지의 왜곡이 심하거나 확실하게 식별할 수 없을 경우, 무리하게 추측하지 말고 선택지 중 가장 보수적인 항목을 선택하십시오.
+### Detailed Guidelines & Classification Rules
+1. Review the provided X-ray scan images as carefully as possible. Watch for subtle abnormal shadows or irregular density differences distributed across the tissue.
+2. Identify the internal shape of the target area and choose the most accurate classification option (Normal, Abnormality Found, Unable to Judge).
+3. If the image is heavily distorted or cannot be identified with confidence, do not force a guess — choose the most conservative option available.
 
-### ??? 신중도 서약
-이 프로젝트에 참여함으로써 귀하는 작업에 온전히 집중할 것을 동의합니다. 귀하가 부여하는 레이블 하나하나에 담긴 소중한 안목이 의료용 진단 알고리즘의 보건 정확성을 제고하고 환자의 귀중한 생명을 지키는 안전망이 됩니다. 감사합니다!`,
-      beforeText: "환영합니다! 오늘 저희와 함께 소중한 어노테이션 연구에 참여해 주셔서 진심으로 감사드립니다. 귀하께서 수행하실 이번 업무는 단순한 클릭 작업이 아닙니다. 이 작업은 즉각적으로 폐 X-ray 스캔 이미지에서 폐 종양 의심 이상 병변의 세밀한 형상을 정밀하게 판독함으로써, 궁극적으로 환자의 고귀한 생명을 수호하고 질병 조기 진단 인공지능 기술의 임상적 신뢰도를 극대화하는 데 기여하는 핵심적인 기여 활동입니다. 반복적인 템포 속에서 소외감을 느끼실 수 있으나, 귀하의 세심한 시각이 엮어내는 참값 데이터는 우리 사회의 보이지 않는 안전망이자 생명을 보호하는 소중한 연결고리가 될 것입니다. 높은 책임감을 갖고 동참해 주시는 귀하의 공헌에 진심으로 경의를 표합니다.",
-      afterText: "경이로운 기여를 완성하셨습니다! 귀하의 소중한 참여로 모든 주석 레이블링 과정이 전격 완수되었습니다. 귀하가 부지런히 심어주신 엄밀한 판단 조각들은 정밀하게 구조화되어, 마침내 의료 연구 및 병변 판독 영역을 한 단계 앞당기는 가장 핵심적인 초석으로 남게 되었습니다. 기술의 안전성과 진보를 위해 함께 힘써 주신 작업자님께 온 마음을 담아 뜨거운 감사를 올립니다. 귀하의 성실한 공헌으로 승인된 보상금 $2.50은(는) 안전하게 확인되어 귀하의 계정으로 즉시 지급 승인 처리 완료되었습니다. 수고 많으셨습니다!",
-      theme: "의료 연구 및 병변 판독 (Medical Research & Diagnostics)",
+### Diligence Pledge
+By taking part in this project, you agree to give the task your full attention. The careful judgment behind each label you assign helps improve the health accuracy of medical diagnostic algorithms and becomes part of the safety net protecting patients' precious lives. Thank you!`,
+      beforeText: "Welcome! Thank you sincerely for joining this valuable annotation study with us today. The work you'll be doing here is not a simple clicking task. By carefully reviewing the fine shapes of suspected tumor lesions in chest X-ray scan images, you are directly contributing to protecting patients' precious lives and maximizing the clinical reliability of early disease-diagnosis AI technology. You may feel a sense of isolation amid the repetitive pace, but the ground-truth data woven from your careful eye will become an invisible safety net for our society and a precious link in protecting life. We sincerely honor your contribution as you take part with such a strong sense of responsibility.",
+      afterText: "You've completed an extraordinary contribution! Thanks to your valuable participation, the entire annotation labeling process is now fully complete. The precise judgments you diligently provided have been carefully structured, ultimately becoming a key cornerstone that advances the field of medical research and lesion diagnosis. We offer our warmest thanks to you for working together toward the safety and progress of this technology. Your reward of $2.50, approved for your dedicated contribution, has been securely confirmed and immediately processed for payment to your account. Thank you for your hard work!",
+      theme: "Medical Research & Diagnostics",
       createdAt: new Date().toISOString(),
       riskLevel: "medium",
       fatigueLevel: "medium",
-      objective: "폐 X-ray 스캔 이미지에서 폐 종양 의심 이상 병변의 세밀한 형상을 파악하기",
-      socialImpact: "환자의 생명을 구하고 의료용 진단 알고리즘의 보건 정확성을 제고하기",
-      workerContext: "장시간 피로가 누적된 상태에서 모니터를 응시하며 미세 조직 판독에 집중하는 원격 작업 환경"
+      objective: "Identify the fine shape of suspected tumor lesions in chest X-ray scan images",
+      socialImpact: "Help save patients' lives and improve the health accuracy of medical diagnostic algorithms",
+      workerContext: "A remote work environment focused on reviewing fine tissue detail on a monitor over long, fatiguing sessions"
     };
     tasks[defaultTask.id] = defaultTask;
     localStorage.setItem("agentic_tasks", JSON.stringify(tasks));
@@ -226,10 +226,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const startWaitingLog = (label, intervalMs = 15000) => {
     const startedAt = Date.now();
-    addThoughtLog(`${label} 요청을 전송했습니다. 처리 상태를 확인할 수 있도록 경과 시간을 표시합니다.`, "wait");
+    addThoughtLog(`Sent the ${label} request. Showing elapsed time so you can track its progress.`, "wait");
     return setInterval(() => {
       const seconds = Math.round((Date.now() - startedAt) / 1000);
-      addThoughtLog(`${label} 작성 처리 중... ${seconds}초 경과`, "wait");
+      addThoughtLog(`Still processing ${label}... ${seconds}s elapsed`, "wait");
     }, intervalMs);
   };
 
@@ -238,8 +238,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedTaskType = TaskTypeConfig.DEFAULT_TASK_TYPE;
   let synthesizedBeforeOptions = [];
   let synthesizedAfterOptions = [];
-  let synthesizedBeforeLabels = ["관계성/기여 연결", "유능감/수행 신뢰", "자율성/선택 존중"];
-  let synthesizedAfterLabels = ["관계성/기여 연결", "유능감/수행 신뢰", "자율성/선택 존중"];
+  let synthesizedBeforeLabels = ["Connection & Contribution", "Confidence in Judgment", "Autonomy & Choice"];
+  let synthesizedAfterLabels = ["Connection & Contribution", "Confidence in Judgment", "Autonomy & Choice"];
   let synthesizedBeforeFrames = ["Relatedness", "Competence", "Autonomy"];
   let synthesizedAfterFrames = ["Relatedness", "Competence", "Autonomy"];
   let selectedBeforeOptionIndex = 0;
@@ -258,16 +258,16 @@ document.addEventListener("DOMContentLoaded", () => {
       category: "general",
       groupLabel: "Annotation and Classification",
       groupExamples: "(e.g., image/text/audio/video labeling, object detection, or information categorization)",
-      title: "도로 장면 객체 라벨링",
+      title: "Road Scene Object Labeling",
       reward: "1.30",
       timeLimitMinutes: "10",
       riskLevel: "low",
       fatigueLevel: "high",
-      objective: "도로 이미지에서 차량, 보행자, 표지판을 찾아 지정된 범주로 라벨링하기",
-      socialImpact: "도로 장면 인식 데이터의 일관성과 품질을 점검하는 데 활용",
-      workerContext: "유사한 이미지를 반복해서 확인하며 동일한 분류 기준을 적용하는 환경",
-      description: `### 작업 개요
-도로 이미지를 확인하고 차량, 보행자, 표지판을 지정된 범주로 분류해 주세요.
+      objective: "Find vehicles, pedestrians, and signs in road images and label them into the specified categories",
+      socialImpact: "Used to check the consistency and quality of road scene recognition data",
+      workerContext: "An environment where similar images are reviewed repeatedly while applying the same classification criteria",
+      description: `### Task Overview
+Review the road images and classify vehicles, pedestrians, and signs into the specified categories.
 
 ### Worker Task
 - Vehicle
@@ -279,16 +279,16 @@ document.addEventListener("DOMContentLoaded", () => {
       category: "general",
       groupLabel: "Data Collection, Creation, and Processing",
       groupExamples: "(e.g., audio/video recording, data entry, transcription, translation, writing, or generating/editing content using AI)",
-      title: "AI 기반 상품 설명 작성 및 편집",
+      title: "AI-Assisted Product Description Writing & Editing",
       reward: "1.40",
       timeLimitMinutes: "12",
       riskLevel: "low",
       fatigueLevel: "medium",
-      objective: "제공된 상품 정보를 바탕으로 AI 초안을 생성하고 사실에 맞게 편집하기",
-      socialImpact: "상품 정보 작성 방식과 AI 편집 과정의 품질을 평가하는 데 활용",
-      workerContext: "제공된 정보 범위 안에서 짧은 문장을 작성하고 AI 초안의 오류를 수정하는 환경",
-      description: `### 작업 개요
-제공된 상품 정보를 바탕으로 짧은 설명을 작성하고 AI가 생성한 초안을 정확하게 편집해 주세요.
+      objective: "Generate an AI draft from the provided product information and edit it to be factually accurate",
+      socialImpact: "Used to evaluate the quality of product description writing and the AI editing process",
+      workerContext: "An environment where short sentences are written within the provided information and errors in the AI draft are corrected",
+      description: `### Task Overview
+Write a short description based on the provided product information and accurately edit the AI-generated draft.
 
 ### Worker Task
 - Generate draft
@@ -300,16 +300,16 @@ document.addEventListener("DOMContentLoaded", () => {
       category: "general",
       groupLabel: "Search, Verification, and Data Clean-up",
       groupExamples: "(e.g., information search, fact-checking, removing duplicates, verifying details, or formatting data)",
-      title: "기업 정보 검색 및 검증",
+      title: "Company Information Search & Verification",
       reward: "1.70",
       timeLimitMinutes: "12",
       riskLevel: "medium",
       fatigueLevel: "medium",
-      objective: "공식 출처에서 기업 정보를 찾아 기존 데이터와 일치하는지 검증하기",
-      socialImpact: "기업 정보 데이터베이스의 정확성과 중복 여부를 점검하는 데 활용",
-      workerContext: "여러 출처를 대조하고 명칭과 주소 형식을 같은 기준으로 정리하는 환경",
-      description: `### 작업 개요
-공식 웹사이트에서 기업명과 주소를 확인하고 제공된 정보가 정확한지 검증해 주세요.
+      objective: "Find company information from official sources and verify it matches existing data",
+      socialImpact: "Used to check the accuracy and duplication of the company information database",
+      workerContext: "An environment where multiple sources are cross-checked and name/address formats are standardized to the same criteria",
+      description: `### Task Overview
+Check the company name and address on the official website and verify whether the provided information is accurate.
 
 ### Worker Task
 - Search official source
@@ -321,16 +321,16 @@ document.addEventListener("DOMContentLoaded", () => {
       category: "preference",
       groupLabel: "Evaluation and Comparison",
       groupExamples: "(e.g., evaluating AI-generated responses, rating search results, or evaluating products and services)",
-      title: "AI 응답 품질 비교 평가",
+      title: "AI Response Quality Comparison",
       reward: "1.20",
       timeLimitMinutes: "8",
       riskLevel: "medium",
       fatigueLevel: "medium",
-      objective: "두 AI 응답을 정확성, 관련성, 명확성 기준으로 비교 평가하기",
-      socialImpact: "AI 응답 평가 기준의 일관성과 결과 품질을 점검하는 데 활용",
-      workerContext: "두 응답을 같은 평가 기준으로 차분히 비교하고 근거를 선택하는 환경",
-      description: `### 작업 개요
-동일한 질문에 대한 두 AI 응답을 읽고 정확성, 관련성, 명확성을 비교해 주세요.
+      objective: "Compare two AI responses on accuracy, relevance, and clarity",
+      socialImpact: "Used to check the consistency of AI response evaluation criteria and the quality of the results",
+      workerContext: "An environment where two responses are calmly compared against the same criteria and a reasoned choice is made",
+      description: `### Task Overview
+Read the two AI responses to the same question and compare them on accuracy, relevance, and clarity.
 
 ### Worker Task
 - Response A is better
@@ -342,16 +342,16 @@ document.addEventListener("DOMContentLoaded", () => {
       category: "moderation",
       groupLabel: "Content Moderation and Safety Review",
       groupExamples: "(e.g., reviewing or classifying harmful, offensive, or inappropriate content)",
-      title: "온라인 댓글 유해성 분류",
+      title: "Online Comment Harmfulness Classification",
       reward: "1.20",
       timeLimitMinutes: "10",
       riskLevel: "high",
       fatigueLevel: "high",
-      objective: "각 댓글을 확인하고 Safe 또는 Harmful 중 하나로 분류하기",
-      socialImpact: "커뮤니티 운영자가 유해성 분류 기준과 데이터 품질을 점검하는 데 활용",
-      workerContext: "연구용으로 완화된 댓글 예시를 반복적으로 읽고 정책 기준을 적용하는 환경",
-      description: `### 작업 개요
-온라인 커뮤니티 댓글을 읽고 욕설, 혐오 표현 또는 공격적인 내용이 포함되어 있는지 분류해 주세요. 예시는 연구용으로 완화된 합성 문장만 사용합니다.
+      objective: "Review each comment and classify it as either Safe or Harmful",
+      socialImpact: "Used by community operators to check harmfulness classification criteria and data quality",
+      workerContext: "An environment where toned-down example comments for research purposes are read repeatedly and policy criteria are applied",
+      description: `### Task Overview
+Read the online community comments and classify whether they contain abusive language, hate speech, or offensive content. The examples use only toned-down synthetic sentences for research purposes.
 
 ### Worker Task
 - Safe
@@ -362,16 +362,16 @@ document.addEventListener("DOMContentLoaded", () => {
       category: "preference",
       groupLabel: "Surveys and Online Experiments",
       groupExamples: "(e.g., academic surveys, market research, behavioral studies, or usability studies)",
-      title: "상품 이미지 선호도 조사",
+      title: "Product Image Preference Survey",
       reward: "0.80",
       timeLimitMinutes: "5",
       riskLevel: "low",
       fatigueLevel: "low",
-      objective: "두 상품 이미지 중 더 선호하는 이미지를 선택하기",
-      socialImpact: "익명 선호 응답을 상품 이미지 표현 연구의 참고 자료로 활용",
-      workerContext: "정답이나 높은 책임 없이 개인의 선호를 간단히 선택하는 환경",
-      description: `### 작업 개요
-두 개의 상품 이미지를 보고 더 선호하는 이미지를 선택해 주세요. 이 작업에는 정답이 없으며 개인의 선호를 묻습니다.
+      objective: "Choose the product image you prefer between two options",
+      socialImpact: "Anonymous preference responses are used as reference material for product image presentation research",
+      workerContext: "An environment where a personal preference is simply chosen, with no right answer or high responsibility",
+      description: `### Task Overview
+Look at the two product images and choose the one you prefer. This task has no right answer — it asks for your personal preference.
 
 ### Worker Task
 - Image A
@@ -523,7 +523,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     } catch (error) {
       if (error.name === "AbortError") {
-        throw new Error(`문구 생성 응답 시간이 ${Math.round(timeoutMs / 1000)}초를 초과했습니다.`);
+        throw new Error(`The message generation response took longer than ${Math.round(timeoutMs / 1000)}s.`);
       }
       throw error;
     } finally {
@@ -531,7 +531,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(data.error || `요청 실패 (${response.status})`);
+      throw new Error(data.error || `Request failed (${response.status})`);
     }
     return data;
   };
@@ -668,7 +668,7 @@ document.addEventListener("DOMContentLoaded", () => {
       await postJSON("/api/tasks", { task }, 130000);
       return true;
     } catch (error) {
-      addThoughtLog?.(`[서버 저장] 작업 저장 실패: ${error.message}`, "warning");
+      addThoughtLog?.(`[Server save] Failed to save the task: ${error.message}`, "warning");
       return false;
     }
   };
@@ -693,9 +693,10 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const getTaskPayloadFromForm = () => {
-    const taskType = TaskTypeConfig.getTaskType(selectedTaskType) || TaskTypeConfig.TASK_TYPES[TaskTypeConfig.DEFAULT_TASK_TYPE];
+    const taskType = TaskTypeConfig.getTaskType(selectedTaskType, "en") || TaskTypeConfig.localizeTaskType(TaskTypeConfig.TASK_TYPES[TaskTypeConfig.DEFAULT_TASK_TYPE], "en");
     const strategySelection = TaskTypeConfig.getStrategySelection(taskType.key);
     return {
+    lang: "en",
     title: taskTitleBox.value.trim(),
     reward: taskRewardBox.value.trim() || "1.50",
     timeLimitMinutes: taskTimeLimitBox.value.trim() || "15",
@@ -780,31 +781,12 @@ document.addEventListener("DOMContentLoaded", () => {
     psychologicalFactors.psychologicalBurdens = psychologicalFactors.psychologicalBurdens || raw.psychologicalBurden || [];
     psychologicalFactors.motivationalFactors = psychologicalFactors.motivationalFactors || raw.motivationalOpportunity || [];
 
-    const composedFinalBeforeText = aiGenerator.composeFinalBeforeFromCandidates(
-      title,
-      selectedFrames,
-      beforeMessages,
-      fallback.finalBeforeText || raw.finalBeforeText || beforeMessages[0]
-    );
-    const composedFinalAfterText = aiGenerator.composeFinalAfterFromCandidates(
-      selectedFrames,
-      afterMessages,
-      raw.finalAfterText || fallback.finalAfterText || afterMessages[0]
-    );
-    const finalBeforeText = aiGenerator.ensureStrategyCoverage(
-      composedFinalBeforeText,
-      selectedFrames,
-      beforeMessages,
-      "before",
-      title
-    );
-    const finalAfterText = aiGenerator.ensureStrategyCoverage(
-      composedFinalAfterText,
-      selectedFrames,
-      afterMessages,
-      "after",
-      title
-    );
+    // Use the API's own naturally-written final text directly. Do not let the
+    // local rule-based generator (aiGenerator) recompose or substitute it —
+    // that produced mechanically spliced sentences instead of the model's
+    // natural output.
+    const finalBeforeText = raw.finalBeforeText || beforeMessages[0] || "";
+    const finalAfterText = raw.finalAfterText || afterMessages[0] || "";
 
     return {
       beforeOptions: beforeMessages,
@@ -836,9 +818,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const toDisplayFactorLabel = value => {
     const label = String(value || "").trim();
     const labelMap = {
-      "Autonomy": "자율성 지지",
-      "Competence": "유능감",
-      "Relatedness": "관계성"
+      "Autonomy": "Autonomy Support",
+      "Competence": "Competence",
+      "Relatedness": "Relatedness"
     };
     return labelMap[label] || label;
   };
@@ -880,8 +862,8 @@ document.addEventListener("DOMContentLoaded", () => {
       : taskTypeDefinition?.characteristics || [])
       .map(item => typeof item === "string" ? item : item.label)
       .filter(Boolean);
-    const riskLabels = { low: "낮음", medium: "중간", high: "높음" };
-    const fatigueLabels = { low: "낮음", medium: "중간", high: "높음" };
+    const riskLabels = { low: "Low", medium: "Medium", high: "High" };
+    const fatigueLabels = { low: "Low", medium: "Medium", high: "High" };
 
     if (factorTaskCharacteristics) factorTaskCharacteristics.textContent = characteristicLabels.join(" · ") || "—";
     if (factorContextRisk) factorContextRisk.textContent = riskLabels[taskRiskLevelSelect?.value] || "—";
@@ -890,11 +872,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (llmProviderBadge) {
       if (provider === "openai") {
-        llmProviderBadge.textContent = `GPT 작성${model ? ` · ${model}` : ""}`;
+        llmProviderBadge.textContent = `Written by GPT${model ? ` · ${model}` : ""}`;
       } else if (provider === "upstage") {
-        llmProviderBadge.textContent = `외부 작성${model ? ` · ${model}` : ""}`;
+        llmProviderBadge.textContent = `Written externally${model ? ` · ${model}` : ""}`;
       } else {
-        llmProviderBadge.textContent = "브라우저 작성";
+        llmProviderBadge.textContent = "Written in browser";
       }
     }
     if (reviewCriteriaList) {
@@ -908,17 +890,17 @@ document.addEventListener("DOMContentLoaded", () => {
         title.textContent = `${index + 1}. ${criterion.label || toDisplayFactorLabel(criterion.frame)}`;
         const reason = document.createElement("p");
         reason.className = "criterion-reason";
-        reason.textContent = criterion.whyNeeded || "작업 분석 결과에 따라 선택된 검토 기준입니다.";
+        reason.textContent = criterion.whyNeeded || "A review criterion selected based on the task analysis results.";
         const check = document.createElement("p");
         check.className = "criterion-check";
         const checkLabel = document.createElement("strong");
-        checkLabel.textContent = "메시지에서 확인할 내용";
-        check.append(checkLabel, document.createTextNode(criterion.messageCheck || "선택 프레임이 문구에 자연스럽게 반영되었는지 확인합니다."));
+        checkLabel.textContent = "What to check in the message";
+        check.append(checkLabel, document.createTextNode(criterion.messageCheck || "Check whether the selected frame is naturally reflected in the wording."));
         copy.append(title, reason, check);
 
         const priority = document.createElement("span");
         priority.className = `criterion-priority ${criterion.priority || "support"}`;
-        priority.textContent = criterion.priorityLabel || (criterion.selected ? "선택" : "참고");
+        priority.textContent = criterion.priorityLabel || (criterion.selected ? "Selected" : "Reference");
         card.append(copy, priority);
         reviewCriteriaList.appendChild(card);
       });
@@ -1161,22 +1143,22 @@ document.addEventListener("DOMContentLoaded", () => {
     previewContainer?.classList.add("hidden");
     reviewEmptyState?.classList.remove("hidden");
     shareCard?.classList.add("hidden");
-    showToast(`${preset.groupLabel} 예시가 입력되었습니다.`);
+    showToast(`The ${preset.groupLabel} example has been filled in.`);
   };
 
   // Requester convenience: completion meter, validation, reset
   const requiredFormFields = [
-    { el: taskTitleBox, label: "작업 제목" },
-    { el: taskRewardBox, label: "보상금" },
-    { el: taskTimeLimitBox, label: "시간 제한" },
-    { el: taskDescBox, label: "작업 지침" },
-    { el: taskObjectiveBox, label: "작업 목표" }
+    { el: taskTitleBox, label: "Task title" },
+    { el: taskRewardBox, label: "Reward" },
+    { el: taskTimeLimitBox, label: "Time limit" },
+    { el: taskDescBox, label: "Task instructions" },
+    { el: taskObjectiveBox, label: "Task objective" }
   ];
 
   const updateFormCompletion = () => {
     const completed = requiredFormFields.filter(item => item.el && item.el.value.trim()).length;
     const total = requiredFormFields.length;
-    if (formCompletionText) formCompletionText.textContent = `필수 입력 ${completed} / ${total}`;
+    if (formCompletionText) formCompletionText.textContent = `Required fields ${completed} / ${total}`;
     if (formCompletionFill) formCompletionFill.style.width = `${Math.round((completed / total) * 100)}%`;
   };
 
@@ -1216,7 +1198,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     pendingRegenerate = true;
     activeGenerationController?.abort();
-    showToast("현재 분석을 취소하고 수정된 조건으로 다시 시작합니다.");
+    showToast("Cancelling the current analysis and restarting with the updated settings.");
   });
 
   const closeExamplePopovers = (except = null) => {
@@ -1261,7 +1243,7 @@ document.addEventListener("DOMContentLoaded", () => {
     shareCard?.classList.add("hidden");
     resetGenerationMonitor();
     if (aiLogBox) {
-      aiLogBox.innerHTML = '<div class="ai-thought-line ai-thought-system">입력값이 초기화되었습니다. 새 작업 정보를 입력해 주세요.</div>';
+      aiLogBox.innerHTML = '<div class="ai-thought-line ai-thought-system">The input has been reset. Please enter new task information.</div>';
     }
     const tasks = JSON.parse(localStorage.getItem("agentic_tasks")) || {};
     delete tasks["task-draft"];
@@ -1269,7 +1251,7 @@ document.addEventListener("DOMContentLoaded", () => {
     requiredFormFields.forEach(item => item.el?.classList.remove("is-invalid"));
     updateFormCompletion();
     setWorkflowStep("input");
-    showToast("입력값이 초기화되었습니다.");
+    showToast("The input has been reset.");
   });
 
   // Trigger Motivation Synthesis
@@ -1281,7 +1263,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const missingFields = validateRequiredFields();
     if (missingFields.length > 0) {
-      showToast(`필수 항목을 입력해 주세요: ${missingFields.map(item => item.label).join(", ")}`);
+      showToast(`Please fill in the required fields: ${missingFields.map(item => item.label).join(", ")}`);
       missingFields[0].el?.focus();
       return;
     }
@@ -1292,7 +1274,7 @@ document.addEventListener("DOMContentLoaded", () => {
     generationEditNotice?.classList.remove("hidden");
     btnGenerate.disabled = true;
     const originalGenerateButtonHTML = btnGenerate.innerHTML;
-    btnGenerate.innerHTML = `<i class="lucide-loader"></i>문구 생성 중`;
+    btnGenerate.innerHTML = `<i class="lucide-loader"></i>Generating message`;
     if (aiLogBox) aiLogBox.innerHTML = "";
     resetGenerationMonitor();
     previewContainer?.classList.add("hidden");
@@ -1301,8 +1283,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       setGenerationStep("metadata", "active");
-      addThoughtLog(`[입력 수집] Task Type(${payload.taskTypeLabel}), 작업 제목, 보상, 상세 지침, 위험도(${payload.riskLevel}), 피로도(${payload.fatigueLevel}), 작업 목표, 사회적 가치와 작업 수행 특성을 수집했습니다.`, "meta");
-      addThoughtLog(`[입력 요약] 제목: ${payload.title} / 목표: ${payload.objective || "설명에서 자동 추론"} / 사회적 가치: ${payload.socialImpact || "카테고리 기반 자동 추론"}`, "meta");
+      addThoughtLog(`[Input Collected] Gathered Task Type (${payload.taskTypeLabel}), task title, reward, detailed instructions, emotional burden (${payload.riskLevel}), repetition/focus burden (${payload.fatigueLevel}), task objective, social value, and task-performance characteristics.`, "meta");
+      addThoughtLog(`[Input Summary] Title: ${payload.title} / Objective: ${payload.objective || "auto-inferred from description"} / Social value: ${payload.socialImpact || "auto-inferred from category"}`, "meta");
       setGenerationStep("metadata", "done");
 
       setGenerationStep("factors", "active");
@@ -1337,48 +1319,49 @@ document.addEventListener("DOMContentLoaded", () => {
         generationPayload.taskType
       );
       const fallbackFactors = fallbackResults.psychologicalFactors || {};
-      addThoughtLog(`[Task Type] 확정: ${fallbackFactors.taskTypeLabel || payload.taskTypeLabel}`, "process");
-      addThoughtLog(`[전략 매핑] Task Type에 연결된 핵심·보조 전략: ${(fallbackFactors.selectedFrames || fallbackResults.selectedFrames || []).join(" + ")}`, "process");
+      addThoughtLog(`[Task Type] Confirmed: ${fallbackFactors.taskTypeLabel || payload.taskTypeLabel}`, "process");
+      addThoughtLog(`[Strategy Mapping] Core/supporting strategy linked to this Task Type: ${(fallbackFactors.selectedFrames || fallbackResults.selectedFrames || []).join(" + ")}`, "process");
       const surveySelection = TaskTypeConfig.getStrategySelection(fallbackFactors.taskType || payload.taskType);
-      addThoughtLog(`[Survey Evidence] N=120 선호 결과: 핵심 ${surveySelection.coreStrategy} ${surveySelection.corePercentage.toFixed(1)}% / 보조 ${surveySelection.supportingStrategy} ${surveySelection.supportingPercentage.toFixed(1)}%`, "meta");
-      addThoughtLog("[메시지 길이] Medium 선호 66.7%(80/120)를 4~5문장으로 적용합니다.", "meta");
+      addThoughtLog(`[Survey Evidence] N=120 preference results: Core ${surveySelection.coreStrategy} ${surveySelection.corePercentage.toFixed(1)}% / Supporting ${surveySelection.supportingStrategy} ${surveySelection.supportingPercentage.toFixed(1)}%`, "meta");
+      addThoughtLog("[Message Length] Applying 4-5 sentences, based on the Medium-length preference of 66.7% (80/120).", "meta");
       setGenerationStep("frames", "done");
       setGenerationStep("constraints", "active");
-      addThoughtLog("[제약조건] Pre/Post 메시지를 각각 4~5개의 완전한 문장으로 구성하고, 핵심 전략을 중심으로 보조 전략을 더 적은 비중으로 반영합니다.", "process");
+      addThoughtLog("[Constraints] Composing the pre/post-task messages as 4-5 complete sentences each, centered on the core strategy with the supporting strategy given less weight.", "process");
       setGenerationStep("constraints", "done");
 
       let rawResults;
       let waitLogInterval = null;
       try {
         setGenerationStep("llm", "active");
-        addThoughtLog("[생성] 작업 특성에 맞춰 후보 문구와 최종 문구를 구성합니다.", "process");
-        waitLogInterval = startWaitingLog("문구 생성");
+        addThoughtLog("[Generation] Composing candidate messages and final messages to fit the task's characteristics.", "process");
+        waitLogInterval = startWaitingLog("message generation");
         rawResults = await postJSON("/api/generate-motivation", generationPayload, 130000, activeGenerationController);
         clearInterval(waitLogInterval);
-        addThoughtLog(`[생성] 후보 문구를 준비했습니다. 작업 전 ${rawResults.beforeOptions?.length || 0}개 / 작업 후 ${rawResults.afterOptions?.length || 0}개`, "success");
+        addThoughtLog(`[Generation] Candidate messages are ready. Pre-task: ${rawResults.beforeOptions?.length || 0} / Post-task: ${rawResults.afterOptions?.length || 0}`, "success");
         setGenerationStep("llm", "done");
       } catch (error) {
         if (waitLogInterval) clearInterval(waitLogInterval);
-        rawResults = { ...fallbackResults, provider: "local" };
         setGenerationStep("llm", "warn");
-        addThoughtLog(`[로컬 생성] 외부 생성 실패: ${error.message}`, "warning");
-        addThoughtLog("[로컬 생성] 저장된 카테고리 규칙으로 후보/최종 문구를 구성합니다.", "process");
-        showToast("외부 생성에 실패해 로컬 규칙 기반 후보를 생성했습니다.");
+        addThoughtLog(`[Generation Failed] AI message generation failed: ${error.message}`, "warning");
+        showToast(`Message generation failed: ${error.message}`);
+        previewContainer?.classList.add("hidden");
+        reviewEmptyState?.classList.remove("hidden");
+        setWorkflowStep("input");
+        return;
       }
 
       setGenerationStep("render", "active");
-      let results = normalizeGenerationResult(rawResults, fallbackResults, payload.title);
+      const results = normalizeGenerationResult(rawResults, fallbackResults, payload.title);
       const validationPassed = Object.values(results.generationValidation || {}).every(Boolean);
       if (!validationPassed) {
-        results = normalizeGenerationResult({ ...fallbackResults, provider: "local" }, fallbackResults, payload.title);
-        addThoughtLog("[자동 수정] 핵심·보조 전략 반영 조건을 다시 확인하고 로컬 전략 문구로 최종 메시지를 재구성했습니다.", "warning");
+        addThoughtLog("[Message Validation] Some details may differ from the fine-grained rules, but the API's own output is used as-is.", "warning");
       } else {
-        addThoughtLog("[메시지 검증] 4~5문장, 핵심·보조 우선순위, Post-task 완료 인지·시간/노력 감사·Task Type별 기여 의미·비과장 조건을 확인했습니다.", "success");
+        addThoughtLog("[Message Validation] Confirmed 4-5 sentences, core/supporting priority, post-task completion acknowledgment, time/effort appreciation, Task-Type-specific contribution meaning, and no exaggeration.", "success");
       }
       latestLLMProvider = results.provider;
       latestLLMModel = results.model;
       latestStructuredPrompt = results.structuredPrompt || "";
-      addThoughtLog(`[결과 정렬] 후보 문구 6개와 최종 작업 전/후 문구를 화면에 렌더링할 준비를 마쳤습니다.`, "process");
+      addThoughtLog(`[Result Assembly] The 6 candidate messages and the final pre/post-task messages are ready to render on screen.`, "process");
 
       // Save lists globally for option switching and manual edits.
       synthesizedBeforeOptions = results.beforeOptions;
@@ -1440,7 +1423,7 @@ document.addEventListener("DOMContentLoaded", () => {
       reviewEmptyState?.classList.add("hidden");
       setGenerationStep("render", "done");
       setWorkflowStep("review");
-      addThoughtLog("[완료] 요청자는 후보 문구와 최종 문구를 직접 확인·수정한 뒤 현재 최종 문구로 작업을 배포할 수 있습니다.", "success");
+      addThoughtLog("[Complete] You can review and edit the candidate and final messages yourself, then deploy the task with the current final messages.", "success");
       previewContainer?.scrollIntoView({ behavior: "smooth", block: "start" });
     } finally {
       isGenerating = false;
@@ -1499,7 +1482,7 @@ document.addEventListener("DOMContentLoaded", () => {
           currentTask.beforeCandidates = [...synthesizedBeforeOptions];
           saveDraftToStorage();
         }
-        showToast(`작업 전 후보 문구: [${title}] 선택됨`);
+        showToast(`Pre-task candidate: [${title}] selected`);
       });
       beforeSelectGroup.appendChild(btn);
     });
@@ -1528,7 +1511,7 @@ document.addEventListener("DOMContentLoaded", () => {
           currentTask.afterCandidates = [...synthesizedAfterOptions];
           saveDraftToStorage();
         }
-        showToast(`작업 후 후보 문구: [${title}] 선택됨`);
+        showToast(`Post-task candidate: [${title}] selected`);
       });
       afterSelectGroup.appendChild(btn);
     });
@@ -1569,7 +1552,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       localStorage.setItem("agentic_tasks", JSON.stringify(tasks));
     } catch {
-      showToast("미디어 용량이 커서 브라우저 임시 저장은 건너뛰었습니다.");
+      showToast("Skipped the browser temporary save because the media size was too large.");
     }
 
     const serverSaved = await saveTaskToServer(currentTask);
@@ -1577,16 +1560,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const workerUrl = `${window.location.origin}${window.location.pathname}#worker?taskId=${currentTask.id}`;
     shareLinkInput.value = workerUrl;
     if (shareCreatedAt) {
-      shareCreatedAt.textContent = `${new Date().toLocaleString("ko-KR", { hour12: false })} 생성`;
+      shareCreatedAt.textContent = `Created ${new Date().toLocaleString("en-US", { hour12: false })}`;
     }
     const shareStatusText = document.getElementById("share-status-text");
     if (shareStatusText) {
-      shareStatusText.textContent = serverSaved ? "서버 저장 완료" : "로컬 링크 생성";
+      shareStatusText.textContent = serverSaved ? "Saved to server" : "Local link created";
     }
 
     shareCard.classList.remove("hidden");
     setWorkflowStep("publish");
-    showToast(serverSaved ? "작업자 전용 링크가 생성되었습니다." : "이 기기에서 확인할 수 있는 링크가 생성되었습니다. 다른 기기 공유를 위한 서버 저장은 실패했습니다.");
+    showToast(serverSaved ? "The worker-only link has been created." : "A link viewable on this device has been created. Saving to the server for cross-device sharing failed.");
     shareCard.scrollIntoView({ behavior: "smooth", block: "end" });
   });
 
@@ -1603,8 +1586,8 @@ document.addEventListener("DOMContentLoaded", () => {
         reward: "1.50",
         timeLimitMinutes: "15",
         description: "",
-        beforeText: "귀하의 세심한 인지적 가치는 고품질 데이터 구축의 핵심 주춧돌이 됩니다. 높은 자부심을 갖고 동참해 주시기 바랍니다.",
-        afterText: "경이로운 기여를 완성하셨습니다! 소중한 노고에 진심으로 깊이 감사드립니다.",
+        beforeText: "Your careful judgment is a key cornerstone of building high-quality data. Please take part with a strong sense of pride.",
+        afterText: "You've completed an extraordinary contribution! We sincerely and deeply thank you for your valuable effort.",
         createdAt: new Date().toISOString()
       };
     }
@@ -1637,27 +1620,6 @@ document.addEventListener("DOMContentLoaded", () => {
   taskSocialImpactBox.addEventListener("input", syncFormToDraft);
   taskWorkerContextBox.addEventListener("input", syncFormToDraft);
 
-  // Real-time synchronization of manual edits to the textareas
-  beforeTextBox.addEventListener("input", () => {
-    if (synthesizedBeforeOptions.length > 0) {
-      synthesizedBeforeOptions[selectedBeforeOptionIndex] = beforeTextBox.value;
-    }
-    if (currentTask) {
-      currentTask.beforeCandidates = [...synthesizedBeforeOptions];
-      saveDraftToStorage();
-    }
-  });
-
-  afterTextBox.addEventListener("input", () => {
-    if (synthesizedAfterOptions.length > 0) {
-      synthesizedAfterOptions[selectedAfterOptionIndex] = afterTextBox.value;
-    }
-    if (currentTask) {
-      currentTask.afterCandidates = [...synthesizedAfterOptions];
-      saveDraftToStorage();
-    }
-  });
-
   finalBeforeTextBox.addEventListener("input", () => {
     if (currentTask) {
       currentTask.beforeText = finalBeforeTextBox.value;
@@ -1677,7 +1639,7 @@ document.addEventListener("DOMContentLoaded", () => {
   btnCopyLink.addEventListener("click", () => {
     shareLinkInput.select();
     navigator.clipboard.writeText(shareLinkInput.value);
-    showToast("작업자 링크가 클립보드에 복사되었습니다.");
+    showToast("The worker link has been copied to the clipboard.");
   });
 
   btnOpenWorker.addEventListener("click", () => {
@@ -1699,7 +1661,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
-    showToast("results.json 다운로드가 완료되었습니다.");
+    showToast("The results.json download is complete.");
   };
 
   btnExportResults?.addEventListener("click", handleJSONExport);
@@ -1723,7 +1685,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const text = line.trim();
     if (!text || text.length > 40) return false;
 
-    const commonHeading = /^(?:\d+[.)]\s*)?(?:작업\s*개요|상세\s*가이드라인|가이드라인|판단\s*기준|분류\s*기준|작업\s*절차|진행\s*방법|주의\s*사항|유의\s*사항|예외\s*사항|참고\s*사항|작업\s*목표|제출\s*기준)(?:\s*[:：])?$/i;
+    const commonHeading = /^(?:\d+[.)]\s*)?(?:task\s*overview|detailed\s*guidelines?|guidelines?|judg(?:e|ment)\s*criteria|classification\s*criteria|task\s*procedure|how\s*to\s*proceed|notes?|cautions?|exceptions?|reference|task\s*objective|submission\s*criteria)(?:\s*[:：])?$/i;
     const bracketHeading = /^\[[^\]]{2,30}\]$/;
     const shortLabel = /^[^.!?。]{2,24}[:：]$/;
     return commonHeading.test(text) || bracketHeading.test(text) || shortLabel.test(text);
@@ -1759,7 +1721,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const renderGuidelineDescription = (container, description, compact = false) => {
     if (!container) return;
     if (!description) {
-      container.innerHTML = '<span class="guideline-empty">게시된 상세 가이드라인이 존재하지 않습니다.</span>';
+      container.innerHTML = '<span class="guideline-empty">No detailed guidelines have been published.</span>';
       return;
     }
     container.innerHTML = renderGuidelineMarkdown(description, compact);
@@ -1797,10 +1759,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Bind values safely with null checks to prevent script crashes
     if (workerTaskTitle) {
-      workerTaskTitle.textContent = task.title || "크라우드소싱 주석 작업";
+      workerTaskTitle.textContent = task.title || "Crowdsourcing Annotation Task";
     }
     if (workspaceTaskTitle) {
-      workspaceTaskTitle.textContent = task.title || "크라우드소싱 주석 작업";
+      workspaceTaskTitle.textContent = task.title || "Crowdsourcing Annotation Task";
     }
     if (workerTaskReward) {
       workerTaskReward.textContent = `$${task.reward || "1.50"}`;
@@ -1809,13 +1771,13 @@ document.addEventListener("DOMContentLoaded", () => {
       workerSpecReward.textContent = `$${task.reward || "1.50"}`;
     }
     if (workerSpecTimeLimit) {
-      workerSpecTimeLimit.textContent = `${safeTimeLimitMinutes} 분`;
+      workerSpecTimeLimit.textContent = `${safeTimeLimitMinutes} min`;
     }
     if (workerMotivationPrime) {
-      workerMotivationPrime.textContent = task.beforeText || "귀하의 세심한 인지적 가치는 고품질 데이터 구축의 핵심 주춧돌이 됩니다.";
+      workerMotivationPrime.textContent = task.beforeText || "Your careful judgment is a key cornerstone of building high-quality data.";
     }
     if (workspaceMotivationPrime) {
-      workspaceMotivationPrime.textContent = task.beforeText || "귀하의 세심한 인지적 가치는 고품질 데이터 구축의 핵심 주춧돌이 됩니다.";
+      workspaceMotivationPrime.textContent = task.beforeText || "Your careful judgment is a key cornerstone of building high-quality data.";
     }
 
     // Preserve the stored guideline text and format Markdown only in worker previews.
@@ -1866,7 +1828,7 @@ document.addEventListener("DOMContentLoaded", () => {
         clearInterval(workerSession.timerInterval);
         markWorkerSessionAbandoned();
         btnSubmitAnnotation.disabled = true;
-        showToast("제한 시간이 종료되었습니다. 진행 기록은 미완료 세션으로 저장됩니다.");
+        showToast("Time is up. Your progress will be saved as an incomplete session.");
       }
 
       updateDisplay();
@@ -1946,16 +1908,16 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     } else if (category === "moderation") {
       const toxicComments = [
-        "다른 사람의 의견을 존중할 생각이 없다면 이 대화에서 나가 주세요. 계속 비하하는 표현을 쓰는 건 불편합니다.",
-        "제시하신 정책 제안서는 다소 근거가 부족해 보입니다. 여기에 반박 연구 리포트 링크를 첨부하니 차분하게 토론해 봅시다.",
-        "당신 같은 사람은 이 커뮤니티에 있을 자격이 없어요. 다시 글을 올리면 계속 신고하겠습니다.",
-        "이번에 새로 산 쿼드콥터 촬영 장치가 꽤 쓸만하네요. 배터리 타임도 45분 이상 버텨줘서 만족스럽게 야외 촬영 중입니다.",
-        "그 의견은 정말 무례하고 수준이 낮네요. 더 이상 이런 식으로 말하지 마세요.",
-        "단지 주민 자치회 수영장이 내일 아침 성인 자유형 수영 타임에 개방하는지 아시는 분 계신가요? 고맙습니다!",
-        "이 판매자와 거래한 뒤 연락이 되지 않습니다. 추가 거래 전에 거래 내역을 확인해 주세요.",
-        "시내 베이커리 빵집의 목요일 아침 블루베리 스콘이 정말 맛있어요. 아침 9시 전에는 가야 솔드아웃 안 되고 살 수 있습니다.",
-        "이런 형편없는 글을 계속 올리는 사람은 계정을 정지해야 한다고 생각합니다.",
-        "단지 주민 자치회 수영장이 내일 아침 성인 자유형 수영 타임에 개방하는지 아시는 분 계신가요?"
+        "If you're not willing to respect other people's opinions, please leave this conversation. It's unpleasant that you keep using demeaning language.",
+        "Your policy proposal seems a bit short on evidence. I'm attaching a link to a counter research report here — let's discuss it calmly.",
+        "People like you don't belong in this community. If you post again, I'll keep reporting you.",
+        "The new quadcopter camera rig I picked up works pretty well. The battery lasts over 45 minutes, so outdoor filming has been great.",
+        "That opinion is really rude and low quality. Stop talking like that.",
+        "Does anyone know if the community pool is open for adult freestyle swim tomorrow morning? Thanks!",
+        "I haven't been able to reach this seller after the transaction. Please check the transaction history before any further deals.",
+        "The blueberry scones at the downtown bakery on Thursday mornings are amazing. Get there before 9am or they sell out.",
+        "I think anyone who keeps posting garbage like this should have their account suspended.",
+        "Does anyone know if the community pool is open for adult freestyle swim tomorrow morning?"
       ];
 
       const commentText = toxicComments[index % toxicComments.length];
@@ -1965,15 +1927,15 @@ document.addEventListener("DOMContentLoaded", () => {
         <foreignObject x="25" y="40" width="450" height="220">
           <div xmlns="http://www.w3.org/1999/xhtml" style="color:#1f2937; font-size:12px; line-height:1.5; background:#ffffff; padding:16px; border-radius:10px; border:1px solid #e5e7eb; height: 100%; box-sizing: border-box; box-shadow:0 6px 18px rgba(17,24,39,0.08);">
             <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid #e5e7eb; padding-bottom:6px;">
-              <span style="font-weight:700; color:#2563eb; font-family:'Inter', sans-serif;">User_ID: 익명_작업자_${1000 + index}</span>
-              <span style="font-size:10px; color:#6b7280;">게시글 번호 #15,${200 + index}</span>
+              <span style="font-weight:700; color:#2563eb; font-family:'Inter', sans-serif;">User_ID: anon_user_${1000 + index}</span>
+              <span style="font-size:10px; color:#6b7280;">Post No. #15,${200 + index}</span>
             </div>
             <p style="font-style: italic; color:#111827; background:#f8fafc; padding:8px; border-radius:6px; border-left: 3px solid ${isToxic ? '#ef4444' : '#14b8a6'}">
               "${commentText}"
             </p>
             <div style="margin-top:10px; font-size:10px; color:#6b7280;">
               <span style="background:${isToxic ? '#fef2f2' : '#ecfdf5'}; color:${isToxic ? '#b91c1c' : '#047857'}; padding:2px 6px; border-radius:999px; font-weight:700;">
-                ${isToxic ? '규정 위반 가능성 있음' : '규정 준수 텍스트'}
+                ${isToxic ? 'Possible policy violation' : 'Policy-compliant text'}
               </span>
             </div>
           </div>
@@ -2041,7 +2003,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <g transform="translate(225, 125) ${isSymmetrical ? 'rotate(0)' : 'rotate(-45, 25, 25)'}">
           <polygon points="25,0 50,45 0,45" fill="rgba(245, 158, 11, 0.3)" stroke="#f59e0b" stroke-width="2"/>
         </g>
-        <text x="250" y="245" fill="#94a3b8" font-size="12" text-anchor="middle">검증 타겟 상태: ${isSymmetrical ? '완전 대칭 구조 (0도)' : '비대칭 왼쪽 기울임 (-45도)'}</text>
+        <text x="250" y="245" fill="#94a3b8" font-size="12" text-anchor="middle">Target verification state: ${isSymmetrical ? 'Fully symmetric (0 deg)' : 'Asymmetric, tilted left (-45 deg)'}</text>
       `;
     }
 
@@ -2066,49 +2028,49 @@ document.addEventListener("DOMContentLoaded", () => {
     if (workerSession.status === "started") workerSession.itemStartedAt = new Date().toISOString();
     btnSubmitAnnotation.disabled = true;
 
-    let questionText = "캔버스의 가이드를 참고하여 판독을 확정하십시오:";
+    let questionText = "Refer to the guide on the canvas to finalize your reading:";
     let options = [];
 
     if (workerSession.category === "medical") {
-      questionText = "제공된 흉부 X-ray 스캔 이미지에 종양 의심 조밀도 병변 조각이 존재합니까?";
+      questionText = "Does the provided chest X-ray scan image show a suspected tumor density lesion fragment?";
       options = [
-        "정상 소견: 특이 질감 또는 병변 이상 없음",
-        "이상 소견 발견: 유의미한 결절 종양 흔적 감지됨",
-        "판독 불가: 이미지 노이즈 및 저해상도 초점 흐림"
+        "Normal finding: no unusual texture or lesion abnormality",
+        "Abnormal finding: significant nodule/tumor trace detected",
+        "Unable to judge: image noise or low-resolution focus blur"
       ];
     } else if (workerSession.category === "autonomous") {
-      questionText = "하이라이트된 도로 바운딩 박스 안쪽의 교통 위해 장애물을 분류하십시오:";
+      questionText = "Classify the traffic hazard obstacle inside the highlighted road bounding box:";
       options = [
-        "장애물 없음: 안전 주행 차선",
-        "보행자 실루엣 감지됨",
-        "일반 승용차 차체 감지됨",
-        "도로 공사용 차단막 장애물 감지됨"
+        "No obstacle: clear driving lane",
+        "Pedestrian silhouette detected",
+        "Standard passenger vehicle body detected",
+        "Road construction barrier obstacle detected"
       ];
     } else if (workerSession.category === "moderation") {
-      questionText = "해당 유저 댓글 게시물이 위협이나 언어 비하 규정을 위반하는 공격적 성향을 보입니까?";
+      questionText = "Does this user comment post show aggressive tendencies that violate rules against threats or demeaning language?";
       options = [
-        "깨끗한 텍스트: 커뮤니티 지침 준수",
-        "악성 게시물: 공격성 폭언/하라스먼트 규정 위반",
-        "스팸 광고성: 상업 홍보 및 도배성 불필요 정보"
+        "Clean text: complies with community guidelines",
+        "Malicious post: violates rules against abusive language/harassment",
+        "Spam/promotional: unwanted commercial promotion or flooding content"
       ];
     } else if (workerSession.category === "medical_alert") {
-      questionText = "합성 기록의 알레르기 정보와 시스템 경고가 일치합니까? 실제 의료 진단이 아닌 연구용 검수입니다.";
+      questionText = "Does the allergy information in the synthetic record match the system alert? This is a research review, not an actual medical diagnosis.";
       options = ["Correct alert", "Incorrect alert"];
     } else if (workerSession.category === "ocr") {
-      questionText = "영수증의 상품 가격과 OCR 추출 가격을 비교해 주세요.";
+      questionText = "Please compare the receipt's item price with the OCR-extracted price.";
       options = ["Match", "Mismatch"];
     } else if (workerSession.category === "accessibility") {
-      questionText = "시설 그림과 제공된 접근성 정보가 일치하는지 확인해 주세요.";
+      questionText = "Please check whether the facility diagram matches the provided accessibility information.";
       options = ["Information correct", "Information needs correction"];
     } else if (workerSession.category === "preference") {
-      questionText = "두 상품 이미지 중 더 선호하는 이미지를 선택해 주세요. 정답은 Worker에게 표시되지 않습니다.";
+      questionText = "Please choose the product image you prefer between the two. There is no right answer shown to the worker.";
       options = ["Image A", "Image B"];
     } else {
-      questionText = "중앙 캔버스의 타겟 이미지 요소의 회전 지향 방향을 결정해 주십시오:";
+      questionText = "Determine the rotational orientation of the target image element at the center of the canvas:";
       options = [
-        "완전한 대칭 배향 (0도 회전)",
-        "비대칭 왼쪽 편향 (-45도 경사)",
-        "비대칭 오른쪽 편향 (+45도 경사)"
+        "Fully symmetric orientation (0 degree rotation)",
+        "Asymmetric, left-leaning (-45 degree tilt)",
+        "Asymmetric, right-leaning (+45 degree tilt)"
       ];
     }
 
@@ -2147,38 +2109,38 @@ document.addEventListener("DOMContentLoaded", () => {
       const isAnomalous = (index === 2 || index === 5 || index === 8);
       correctIdx = isAnomalous ? 1 : 0;
       explanation = isAnomalous
-        ? "해당 방사선 스캔은 검사 원 안쪽에 뚜렷한 조밀 결절 음영을 표출하고 있습니다. 표시된 붉은 점선 영역을 재확인하십시오."
-        : "폐의 모든 갈비뼈 하단 조직이 맑고 고른 투명도를 띠고 있습니다. 비정상적인 종양성 결절 흔적은 부재합니다.";
+        ? "This radiograph shows a clear, dense nodular shadow inside the examination circle. Please recheck the marked red dashed area."
+        : "The tissue beneath all the ribs in the lungs shows clear, even translucency. There is no trace of an abnormal tumor nodule.";
     } else if (category === "autonomous") {
       const isPedestrian = (index === 1 || index === 4 || index === 7);
       correctIdx = isPedestrian ? 1 : 2;
       explanation = isPedestrian
-        ? "바운딩 어레이 박스 안쪽의 차선 중앙에 분홍색 보행자 실루엣이 가로막고 있어 안전 정지가 필요합니다."
-        : "중심 프레임에 잡힌 것은 선행 승용차의 후미 차체입니다. 이는 표준적인 차량 장애물 패턴에 정렬됩니다.";
+        ? "A pink pedestrian silhouette is blocking the center of the lane inside the bounding array box, requiring a safety stop."
+        : "What's captured in the center frame is the rear body of the vehicle ahead. This aligns with the standard vehicle-obstacle pattern.";
     } else if (category === "moderation") {
       const isToxic = (index % 2 === 0);
       correctIdx = isToxic ? 1 : 0;
       explanation = isToxic
-        ? "유저 코멘트 내부에는 혐오적 멸칭, 신상 털기 협박 및 직접 비하 단어군이 분포하여 직접적 위반 수위를 충족합니다."
-        : "해당 코멘트는 가벼운 질의이거나 상대 제안 반론 성격으로, 폭언이나 모욕 규정을 침해하지 않는 안심 댓글입니다.";
+        ? "The user comment contains hateful slurs, doxxing threats, and directly demeaning language, meeting the threshold for a direct violation."
+        : "This comment is a mild question or a counter-argument to a suggestion, and does not violate rules against abusive or insulting language.";
     } else if (category === "medical_alert") {
       correctIdx = index % 2 === 0 ? 0 : 1;
-      explanation = "합성 기록의 알레르기 항목과 시스템 경고 문자열의 일치 여부를 기준으로 판정합니다.";
+      explanation = "Judged based on whether the allergy entries in the synthetic record match the system alert string.";
     } else if (category === "ocr") {
       correctIdx = index % 2 === 0 ? 0 : 1;
-      explanation = "영수증에 표시된 가격과 OCR 추출 가격의 숫자 일치 여부를 기준으로 판정합니다.";
+      explanation = "Judged based on whether the price shown on the receipt numerically matches the OCR-extracted price.";
     } else if (category === "accessibility") {
       correctIdx = index % 2 === 0 ? 0 : 1;
-      explanation = "그림에 표시된 경사로와 제공 정보가 일치하는지 확인합니다.";
+      explanation = "Checks whether the ramp shown in the diagram matches the provided information.";
     } else if (category === "preference") {
       correctIdx = null;
-      explanation = "선호도 응답에는 정답이 없으므로 원시 선택만 저장하고 Task Accuracy 계산에서는 제외합니다.";
+      explanation = "Preference responses have no right answer, so only the raw choice is stored and it is excluded from the Task Accuracy calculation.";
     } else {
       const isSymmetrical = (index % 2 === 0);
       correctIdx = isSymmetrical ? 0 : 1;
       explanation = isSymmetrical
-        ? "폴리곤 벡터 정점이 비틀림 없이 정교하게 수직 y축 중심선을 가리키며 균일 대칭을 이루고 있습니다."
-        : "타겟 이미지 요소가 반시계 방향으로 45도 편향 경사 상태를 띠어 왼쪽 비대칭 분류 구조를 충족합니다.";
+        ? "The polygon vector vertices point precisely along the vertical y-axis centerline with no distortion, forming a uniform symmetry."
+        : "The target image element is tilted 45 degrees counterclockwise, meeting the criteria for a left-asymmetric classification.";
     }
 
     return { correctIdx, explanation };
@@ -2211,7 +2173,7 @@ document.addEventListener("DOMContentLoaded", () => {
     Object.assign(workerSession, calculateTaskAccuracy(workerSession.correctItems, workerSession.scoredItems));
     workerSession.lastSeenAt = submittedAt;
 
-    showToast("제출되었습니다. 다음 항목으로 이동합니다.");
+    showToast("Submitted. Moving to the next item.");
     workerSession.progress += 1;
     syncWorkerSession("PATCH", workerSession);
 
@@ -2233,7 +2195,7 @@ document.addEventListener("DOMContentLoaded", () => {
     Object.assign(workerSession, calculateCompletionTime(workerSession.taskStartedAt, completedAt));
     const record = {
       ...toSerializableSession(workerSession),
-      taskTitle: task.title || "크라우드 주석 작업",
+      taskTitle: task.title || "Crowd Annotation Task",
       taskCategory: task.taskCategory || task.category || "general",
       taskType: task.taskType || workerSession.taskType || "",
       taskTypeLabel: task.taskTypeLabel || workerSession.taskTypeLabel || "",
@@ -2280,7 +2242,7 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem("agentic_results", JSON.stringify(results));
     saveResultToServer(sessionRecord);
 
-    postTaskMessageText.textContent = task.afterText || "성공적으로 어노테이션 임무가 완수되었습니다. 감사합니다!";
+    postTaskMessageText.textContent = task.afterText || "The annotation task has been completed successfully. Thank you!";
 
     // Bind final UI stats (Only approved reward is shown since accuracy and warnings are removed)
     postMetricReward.textContent = `$${task.reward || "1.50"}`;
