@@ -3844,10 +3844,13 @@ body.worker-mode .app-container {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.2rem;
-  min-width: 0;
-  min-height: 0;
-  padding: 0.18rem 0.38rem;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0;
+  box-sizing: border-box;
   border: 1px solid #cbd5e1;
   border-radius: 999px;
   background: rgba(255,255,255,0.88);
@@ -3948,13 +3951,6 @@ body.worker-mode .app-container {
   margin-bottom: 0 !important;
 }
 
-.example-help-btn-micro {
-  padding: 0.12rem 0.3rem;
-  font-size: 0.56rem;
-  letter-spacing: -0.02em;
-}
-
-.example-help-btn-micro i { font-size: 0.62rem; }
 .example-format-popover { width: min(430px, calc(100vw - 42px)); }
 
 .example-format-popover pre {
@@ -4688,18 +4684,37 @@ body.worker-mode .app-container {
 .task-type-fieldset {
   min-width: 0;
   max-width: 100%;
-  margin: 1rem 0;
+  margin: 0;
   padding: 1rem;
   border: 1px solid #cbd5e1;
   border-radius: 13px;
   background: #fff;
 }
 
-.task-type-fieldset legend {
-  padding: 0 0.35rem;
-  color: #0f172a;
-  font-size: 0.82rem;
-  font-weight: 800;
+.task-type-heading-row {
+  margin-top: 0;
+}
+
+.task-type-heading-label {
+  color: var(--text-main);
+  font-family: 'Roboto', 'Noto Sans KR', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.task-type-example-help {
+  flex: 0 0 auto;
+}
+
+.task-type-example-help .example-help-popover {
+  right: 0;
+  left: auto;
+}
+
+.task-type-example-help .example-help-popover::before {
+  right: 13px;
+  left: auto;
 }
 
 .task-type-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.8rem; }

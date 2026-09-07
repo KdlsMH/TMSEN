@@ -7,7 +7,7 @@
   <meta name="description" content="An SDT-based Crowd Task Message Design System that designs before- and after-task messages by considering the worker's intrinsic motivation and task experience.">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/style.css?v=20260907-comments-v1">
+  <link rel="stylesheet" href="css/style.css?v=20260907-comments-v6">
 
   <!-- Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.321.0/font/lucide.min.css">
@@ -230,7 +230,7 @@
                     <div class="field-heading-row">
                       <label for="task-desc">Judgment criteria & detailed guidelines</label>
                       <div class="example-help example-help-format">
-                        <button type="button" class="example-help-btn example-help-btn-micro" aria-expanded="false" aria-label="View the detailed-guideline format">?</button>
+                      <button type="button" class="example-help-btn" aria-expanded="false" aria-label="View the detailed-guideline format">?</button>
                         <div class="example-help-popover example-format-popover" role="tooltip">
                           <strong>Try writing it in this format</strong>
                           <pre>## Task overview
@@ -253,30 +253,28 @@ Check for pedestrians, vehicles, and obstacles in the image.
                     <p class="field-help">Your input is preserved exactly as written. Use ## for a large heading, ### for a small heading, and **text** for emphasis.</p>
                   </div>
 
-                  <div class="requester-form-heading requester-context-heading">
-                    <div>
-                      <h3 class="section-title"><i class="lucide-sliders-horizontal"></i>Task Information</h3>
-                    </div>
-                    <div class="example-help">
-                      <button type="button" class="example-help-btn" aria-expanded="false" aria-label="View a message reference information example">?</button>
-                      <div class="example-help-popover" role="tooltip">
-                        <strong>Example of message reference information</strong>
-                        <dl>
-                          <div><dt>Emotional burden</dt><dd>Medium</dd></div>
-                          <div><dt>Repetition/focus burden</dt><dd>Medium</dd></div>
-                          <div><dt>Contribution of the task output</dt><dd>Improves the quality of road hazard recognition data used for safety review</dd></div>
-                          <div><dt>Task flow</dt><dd>Repeatedly distinguishing small objects</dd></div>
-                          <div><dt>Reward · Time</dt><dd>USD 1.80 · 12 minutes per task</dd></div>
-                        </dl>
+                    <div class="task-type-section">
+                    <div class="field-heading-row task-type-heading-row">
+                      <span class="task-type-heading-label">Task Type</span>
+                      <div class="example-help task-type-example-help">
+                        <button type="button" class="example-help-btn" aria-expanded="false" aria-label="View a message reference information example">?</button>
+                        <div class="example-help-popover" role="tooltip">
+                          <strong>Example of message reference information</strong>
+                          <dl>
+                            <div><dt>Emotional burden</dt><dd>Medium</dd></div>
+                            <div><dt>Repetition/focus burden</dt><dd>Medium</dd></div>
+                            <div><dt>Contribution of the task output</dt><dd>Improves the quality of road hazard recognition data used for safety review</dd></div>
+                            <div><dt>Task flow</dt><dd>Repeatedly distinguishing small objects</dd></div>
+                            <div><dt>Reward · Time</dt><dd>USD 1.80 · 12 minutes per task</dd></div>
+                          </dl>
+                        </div>
                       </div>
                     </div>
-                  </div>
-
-                    <fieldset class="task-type-fieldset">
-                      <legend>Task Type</legend>
+                    <fieldset class="task-type-fieldset" aria-label="Task Type">
                       <p class="field-help">Choose the classification that fits the task content. The core and supporting strategies of the selected type are applied to message generation.</p>
                       <div id="task-type-options" class="task-type-card-grid" role="radiogroup" aria-label="Select Task Type"></div>
                     </fieldset>
+                    </div>
 
                     <div class="form-grid-2 compact-field-row">
                       <div class="form-group">
