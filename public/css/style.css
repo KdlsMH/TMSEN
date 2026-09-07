@@ -1463,11 +1463,11 @@ textarea.form-control {
 }
 
 .phase-group-before {
-  border-color: rgba(139, 92, 246, 0.18);
+  border-color: #cbd5e1;
 }
 
 .phase-group-after {
-  border-color: rgba(20, 184, 166, 0.18);
+  border-color: #cbd5e1;
 }
 
 .phase-group > .intervention-item:last-child {
@@ -4155,6 +4155,7 @@ body.worker-mode .app-container {
   padding-block: 0.35rem;
 }
 .candidate-btn-copy { display: grid; gap: 0; text-align: center; }
+.final-message-guidance { margin: 0.75rem 0 0; color: #64748b; font-size: 0.82rem; line-height: 1.5; }
 .candidate-frame-tags { display: flex; gap: 0.3rem; flex-wrap: wrap; }
 .candidate-frame-tag { padding: 0.18rem 0.42rem; border-radius: 999px; background: #eef2ff; color: #4338ca; font-size: 0.65rem; font-weight: 800; }
 

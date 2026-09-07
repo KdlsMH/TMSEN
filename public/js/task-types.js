@@ -18,7 +18,7 @@
   const SURVEY_STRATEGY_LABELS = {
     autonomy: "Autonomy",
     competence: "Competence",
-    appreciation: "Appreciation"
+    appreciation: "Relatedness"
   };
 
   const SURVEY_SAMPLE_SIZE = 120;

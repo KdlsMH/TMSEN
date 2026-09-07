@@ -403,13 +403,13 @@ Return JSON only:
 
     if (phase === "before") {
       if (strategy === "relatedness") {
-        return `The concrete goal of this task is described as "${objective}". We value the time you're taking to do this. Whatever you submit will be carefully referenced as we organize and review the overall material. ${fatiguePhrase} ${taskLengthPhrase}. The effort you put into reviewing each item will also be recorded as part of this meaningful process.`;
+        return `Your participation connects this task's goal—${objective}—with the material the project needs. The time and attention you contribute are respected as part of that shared effort. Each completed item becomes part of the overall result that the requester will use for the stated purpose. Thank you for adding your perspective and care to the work.`;
       }
       if (strategy === "competence") {
-        return `For this task, a careful eye matters more than clicking quickly. As you work toward the stated goal of "${objective}", human contextual judgment is what determines data quality. And the results you submit are used to check the overall quality and consistency of the data. Since ${taskLengthPhrase}, please proceed at a comfortable pace within the given criteria. For ambiguous items, just review the guidelines again and choose whichever option seems most appropriate.`;
+        return `The guidelines provide the criteria you need to work toward this task's goal: ${objective}. Your ability to notice fine distinctions and interpret each item in context is well suited to this work. Applying the same criteria carefully across items will support accurate and consistent results. We trust you can handle ambiguous cases by comparing the available evidence with the instructions.`;
       }
       if (strategy === "autonomy") {
-        return `A quick note before you begin. As you work toward the goal of "${objective}", you may run into ambiguous items — when that happens, it's fine not to force a guess. ${autonomyPhrase}. ${fatiguePhrase} feel free to work at whatever pace is comfortable for you, and take a short break if you need one. The judgments gathered this way are used to check the quality of the overall results.`;
+        return `The goal of this task is ${objective}. Within the provided guidelines, you can choose how to approach each item and which details to examine first. You may set your own working order and pace while staying within the task requirements. If an item is ambiguous, use the available options and your own judgment rather than forcing a conclusion.`;
       }
       return `Thank you for taking part! The goal of this task is described as "${objective}". ${fatiguePhrase} ${taskLengthPhrase}. There's no need to feel pressured — just look at the criteria and choose each item at a comfortable pace. If an item is hard to judge, you don't need to force a decision; just choose within the guided range.`;
     }
@@ -471,7 +471,7 @@ Return JSON only:
     return {
       beforeOptions,
       afterOptions,
-      beforeLabels: ["Connection & Contribution", "Confidence in Judgment", "Autonomy & Choice"],
+      beforeLabels: ["Relatedness", "Competence", "Autonomy"],
       afterLabels: ["Connection & Contribution", "Confidence in Judgment", "Autonomy & Choice"],
       psychologicalFactors: {
         inferredTaskTypes: profile.inferredTaskTypes,
@@ -506,6 +506,12 @@ Return JSON only:
       finalBeforeText: finalMessages.finalBeforeText,
       finalAfterText: finalMessages.finalAfterText,
       generationValidation: finalMessages.generationValidation
+      ,beforeStrategyValidation: beforeStrategies.map((strategy, index) => ({
+        strategy: this.toFrameLabel(strategy.charAt(0).toUpperCase() + strategy.slice(1)),
+        index,
+        corrected: false,
+        valid: this.hasValidSentenceCount(beforeOptions[index])
+      }))
     };
   }
 
@@ -842,3 +848,5 @@ Return JSON only:
     callback(`[Complete] Generated the pre/post-task message candidates and the structured prompt for the LLM integration.`, "success");
   }
 }
+
+if (typeof module === "object" && module.exports) module.exports = AgenticMotivationGenerator;

@@ -286,6 +286,14 @@ const buildMessagesEn = (payload) => {
       `The figure-based pre-task strategy priority is ${selectedFrames.join(" + ")}.`,
 
       "The beforeOptions candidates should reflect a variety of Relatedness, Competence, and Autonomy angles, but finalBeforeText must strictly follow the Core + Supporting priority specified above.",
+      "beforeOptions must contain exactly three candidates in this order: Relatedness, Competence, Autonomy.",
+      "For each pre-task candidate, label and frame must both equal its assigned strategy name.",
+      "The Relatedness candidate must center the connection between the worker's participation or contribution and the shared task purpose or use of the result, while conveying respect for that contribution.",
+      "The Competence candidate must center confidence that the worker understands the criteria, can notice careful distinctions, judge context, and produce accurate, consistent work.",
+      "The Autonomy candidate must center the worker's ability, within the guidelines, to choose an approach, order, and pace and to use their own judgment.",
+      "Keep one clear strategy at the center of each candidate; do not mix all three strategies into every candidate.",
+      "Use Relatedness, Competence, and Autonomy only in label and frame metadata, never in worker-facing message text.",
+      "Do not make the Competence candidate about a comfortable pace, preferred order, free choice, taking breaks, or self-regulation.",
 
       // --------------------------------------------------
       // Post-task strategy
@@ -390,9 +398,9 @@ const buildMessagesEn = (payload) => {
           constraintsApplied: ["no pressure", "no exaggeration", "keep concrete criteria"]
         },
         beforeOptions: [
-          { label: "Connection & Contribution", frame: "Relatedness", message: "A complete, naturally flowing 4-5 sentence pre-task candidate message" },
-          { label: "Confidence in Judgment", frame: "Competence", message: "A complete, naturally flowing 4-5 sentence pre-task candidate message" },
-          { label: "Autonomy & Choice", frame: "Autonomy", message: "A complete, naturally flowing 4-5 sentence pre-task candidate message" }
+          { label: "Relatedness", frame: "Relatedness", message: "A complete, naturally flowing 4-5 sentence pre-task candidate message" },
+          { label: "Competence", frame: "Competence", message: "A complete, naturally flowing 4-5 sentence pre-task candidate message" },
+          { label: "Autonomy", frame: "Autonomy", message: "A complete, naturally flowing 4-5 sentence pre-task candidate message" }
         ],
         afterOptions: [
           { label: "Meaning of Contribution", frame: "Meaningfulness", message: "A complete, naturally flowing 4-5 sentence post-task candidate message centered on the concrete use and meaning of the contribution" },
@@ -427,6 +435,48 @@ const normalizeMessageText = (message) => String(message || "")
   .replace(/\s+/g, " ")
   .trim();
 
+const BEFORE_STRATEGIES = ["Relatedness", "Competence", "Autonomy"];
+const STRATEGY_LEAK_RE = /\b(?:Relatedness|Competence|Autonomy)\b/i;
+const sentenceCount = (message) => (normalizeMessageText(message).match(/[^.!?]+[.!?]+(?=\s|$)/g) || []).length;
+const inferBeforeStrategy = (option = {}) => {
+  const metadata = `${option.frame || ""} ${option.label || ""}`;
+  return BEFORE_STRATEGIES.find(strategy => new RegExp(`\\b${strategy}\\b`, "i").test(metadata)) || "";
+};
+const matchesBeforeStrategy = (message, strategy) => {
+  const text = normalizeMessageText(message).toLowerCase();
+  if (strategy === "Relatedness") return /(participat|contribut|shared|together|project|result|purpose|respect|value)/.test(text);
+  if (strategy === "Competence") {
+    const competenceSignal = /(criteri|distinction|context|accur|consisten|careful|evidence|guideline|judg|detail)/.test(text);
+    const autonomyHeavy = /(comfortable pace|own pace|preferred order|whatever order|free to choose|take a break|self-regulat)/.test(text);
+    return competenceSignal && !autonomyHeavy;
+  }
+  return /(choose|choice|own judgment|approach|order|pace|decide|control|flexib|within the guidelines)/.test(text);
+};
+const safeBeforeFallback = (strategy, payload = {}) => {
+  const goal = clean(payload.objective) || "review the provided items according to the task instructions";
+  if (strategy === "Relatedness") return `Your participation connects the goal of this task—to ${goal}—with the material the project needs. The time and attention you contribute are respected as part of that shared effort. Each completed item becomes part of the overall result that the requester will use for the stated purpose. Thank you for adding your perspective and care to the work.`;
+  if (strategy === "Competence") return `The instructions provide clear criteria for the work of ${goal}. Your ability to notice fine distinctions and interpret each item in context is well suited to this task. Applying the same criteria carefully across items will support accurate and consistent results. We trust you can handle difficult cases by comparing the available evidence with the guidelines.`;
+  return `The goal of this task is to ${goal}. Within the provided guidelines, you can choose how to approach each item and which details to examine first. You may set your own working order and pace while staying within the task requirements. If an item is ambiguous, use the available options and your own judgment rather than forcing a conclusion.`;
+};
+const normalizeBeforeOptions = (options, payload = {}) => {
+  const source = Array.isArray(options) ? options : [];
+  const used = new Set();
+  const validation = [];
+  const normalized = BEFORE_STRATEGIES.map(strategy => {
+    const index = source.findIndex((option, candidateIndex) => !used.has(candidateIndex) && inferBeforeStrategy(option) === strategy);
+    if (index >= 0) used.add(index);
+    const original = index >= 0 ? source[index] : null;
+    const originalMessage = normalizeMessageText(original?.message);
+    const valid = sentenceCount(originalMessage) >= 4
+      && sentenceCount(originalMessage) <= 5
+      && !STRATEGY_LEAK_RE.test(originalMessage)
+      && matchesBeforeStrategy(originalMessage, strategy);
+    validation.push({ strategy, sourceIndex: index, reordered: index !== BEFORE_STRATEGIES.indexOf(strategy), corrected: !valid });
+    return { label: strategy, frame: strategy, message: valid ? originalMessage : safeBeforeFallback(strategy, payload) };
+  });
+  return { options: normalized, validation };
+};
+
 const ensureBeforeOpening = (message, title, lang) => {
   if (lang === "en") {
     const opening = `Hello! Thank you for taking part in the ${clean(title)} task.`;
@@ -452,7 +502,10 @@ const ensureAfterClosing = (message, lang) => {
 
 const normalizeGeneratedMessageContent = (parsed, payload) => {
   const lang = payload.lang === "en" ? "en" : "ko";
-  for (const optionKey of ["beforeOptions", "afterOptions"]) {
+  const beforeResult = normalizeBeforeOptions(parsed.beforeOptions, payload);
+  parsed.beforeOptions = beforeResult.options;
+  parsed.beforeStrategyValidation = beforeResult.validation;
+  for (const optionKey of ["afterOptions"]) {
     if (!Array.isArray(parsed[optionKey])) continue;
     parsed[optionKey] = parsed[optionKey].map(option => ({
       ...option,
@@ -577,3 +630,5 @@ module.exports = async (req, res) => {
     json(res, 502, { error: error.message });
   }
 };
+
+module.exports._test = { normalizeBeforeOptions, sentenceCount, matchesBeforeStrategy, safeBeforeFallback };

@@ -101,7 +101,6 @@ By taking part in this project, you agree to give the task your full attention. 
   // DOM Elements - Requester Form
   const taskForm = document.getElementById("task-form");
   const btnGenerate = document.getElementById("btn-generate");
-  const btnPublish = document.getElementById("btn-publish");
   const btnResetForm = document.getElementById("btn-reset-form");
   const formCompletionText = document.getElementById("form-completion-text");
   const formCompletionFill = document.getElementById("form-completion-fill");
@@ -156,12 +155,7 @@ By taking part in this project, you agree to give the task your full attention. 
   const factorContextFatigue = document.getElementById("factor-context-fatigue");
   const factorContextTime = document.getElementById("factor-context-time");
 
-  const shareCard = document.getElementById("share-card");
-  const shareLinkInput = document.getElementById("share-link-input");
-  const btnCopyLink = document.getElementById("btn-copy-link");
-  const btnOpenWorker = document.getElementById("btn-open-worker");
   const btnExportResults = document.getElementById("btn-export-results");
-  const shareCreatedAt = document.getElementById("share-created-at");
 
   // DOM Elements - Worker Pre-Task
   const workerPreTask = document.getElementById("worker-pre-task");
@@ -238,7 +232,7 @@ By taking part in this project, you agree to give the task your full attention. 
   let selectedTaskType = TaskTypeConfig.DEFAULT_TASK_TYPE;
   let synthesizedBeforeOptions = [];
   let synthesizedAfterOptions = [];
-  let synthesizedBeforeLabels = ["Connection & Contribution", "Confidence in Judgment", "Autonomy & Choice"];
+  let synthesizedBeforeLabels = ["Relatedness", "Competence", "Autonomy"];
   let synthesizedAfterLabels = ["Connection & Contribution", "Confidence in Judgment", "Autonomy & Choice"];
   let synthesizedBeforeFrames = ["Relatedness", "Competence", "Autonomy"];
   let synthesizedAfterFrames = ["Relatedness", "Competence", "Autonomy"];
@@ -429,7 +423,7 @@ Look at the two product images and choose the one you prefer. This task has no r
       workerAfterFrameKeywords.innerHTML = "";
       [
         ["Meaningfulness", "contribution to OCR improvement"],
-        ["Appreciation", "time and judgment acknowledged"]
+        ["Relatedness", "time and judgment acknowledged"]
       ].forEach(([frame, keyword], index) => {
         const item = document.createElement("span");
         item.dataset.priority = index === 0 ? "core" : "supporting";
@@ -663,16 +657,6 @@ Look at the two product images and choose the one you prefer. This task has no r
     syncWorkerSession("PATCH", workerSession, useBeacon);
   };
 
-  const saveTaskToServer = async (task) => {
-    try {
-      await postJSON("/api/tasks", { task }, 130000);
-      return true;
-    } catch (error) {
-      addThoughtLog?.(`[Server save] Failed to save the task: ${error.message}`, "warning");
-      return false;
-    }
-  };
-
   const loadTaskFromServer = async (taskId) => {
     try {
       const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}`, { cache: "no-store" });
@@ -737,17 +721,46 @@ Look at the two product images and choose the one you prefer. This task has no r
     return merged.slice(0, 3);
   };
 
+  const BEFORE_STRATEGIES = ["Relatedness", "Competence", "Autonomy"];
+  const inferBeforeStrategy = option => {
+    const metadata = typeof option === "string" ? "" : `${option?.frame || ""} ${option?.label || ""}`;
+    return BEFORE_STRATEGIES.find(strategy => new RegExp(`\\b${strategy}\\b`, "i").test(metadata)) || "";
+  };
+  const matchesBeforeStrategy = (message, strategy) => {
+    const text = String(message || "").toLowerCase();
+    if (strategy === "Relatedness") return /(participat|contribut|shared|together|project|result|purpose|respect|value)/.test(text);
+    if (strategy === "Competence") return /(criteri|distinction|context|accur|consisten|careful|evidence|guideline|judg|detail)/.test(text)
+      && !/(comfortable pace|own pace|preferred order|whatever order|free to choose|take a break|self-regulat)/.test(text);
+    return /(choose|choice|own judgment|approach|order|pace|decide|control|flexib|within the guidelines)/.test(text);
+  };
+  const normalizeBeforeCandidates = (rawOptions = [], fallback = {}) => {
+    const source = Array.isArray(rawOptions) ? rawOptions : [];
+    const fallbackMessages = extractOptionMessages(fallback.beforeOptions);
+    const used = new Set();
+    const validation = [];
+    const messages = BEFORE_STRATEGIES.map((strategy, targetIndex) => {
+      const sourceIndex = source.findIndex((option, index) => !used.has(index) && inferBeforeStrategy(option) === strategy);
+      if (sourceIndex >= 0) used.add(sourceIndex);
+      const candidate = sourceIndex >= 0 ? source[sourceIndex] : null;
+      const message = typeof candidate === "string" ? candidate : (candidate?.message || candidate?.text || "");
+      const valid = aiGenerator.hasValidSentenceCount(message)
+        && !/\b(?:Relatedness|Competence|Autonomy)\b/i.test(message)
+        && matchesBeforeStrategy(message, strategy);
+      validation.push({ strategy, sourceIndex, reordered: sourceIndex !== targetIndex, corrected: !valid });
+      return valid ? message : fallbackMessages[targetIndex];
+    });
+    return { messages, labels: [...BEFORE_STRATEGIES], frames: [...BEFORE_STRATEGIES], validation };
+  };
+
   const normalizeGenerationResult = (raw, fallback, title = "") => {
     const fallbackBeforeMessages = extractOptionMessages(fallback.beforeOptions);
     const fallbackAfterMessages = extractOptionMessages(fallback.afterOptions);
-    const beforeMessages = ensureThree(extractOptionMessages(raw.beforeOptions), fallbackBeforeMessages);
+    const normalizedBefore = normalizeBeforeCandidates(raw.beforeOptions, fallback);
+    const beforeMessages = normalizedBefore.messages;
     const afterMessages = ensureThree(extractOptionMessages(raw.afterOptions), fallbackAfterMessages);
-    const beforeLabels = ensureThree(extractOptionLabels(raw.beforeOptions, fallback.beforeLabels), fallback.beforeLabels);
+    const beforeLabels = normalizedBefore.labels;
     const afterLabels = ensureThree(extractOptionLabels(raw.afterOptions, fallback.afterLabels), fallback.afterLabels);
-    const beforeFrames = ensureThree(
-      extractOptionFrames(raw.beforeOptions, fallback.beforeCandidateFrames),
-      fallback.beforeCandidateFrames || ["Relatedness", "Competence", "Autonomy"]
-    );
+    const beforeFrames = normalizedBefore.frames;
     const afterFrames = ensureThree(
       extractOptionFrames(raw.afterOptions, fallback.afterCandidateFrames),
       fallback.afterCandidateFrames || ["Relatedness", "Competence", "Autonomy"]
@@ -810,6 +823,7 @@ Look at the two product images and choose the one you prefer. This task has no r
         finalBeforeText,
         finalAfterText
       ),
+      beforeStrategyValidation: normalizedBefore.validation,
       provider: raw.provider || "local",
       model: raw.model || ""
     };
@@ -818,7 +832,7 @@ Look at the two product images and choose the one you prefer. This task has no r
   const toDisplayFactorLabel = value => {
     const label = String(value || "").trim();
     const labelMap = {
-      "Autonomy": "Autonomy Support",
+      "Autonomy": "Autonomy",
       "Competence": "Competence",
       "Relatedness": "Relatedness"
     };
@@ -910,7 +924,7 @@ Look at the two product images and choose the one you prefer. This task has no r
 
   const setWorkflowStep = (activeStep) => {
     if (!requesterProgress) return;
-    const order = ["input", "generate", "review", "publish"];
+    const order = ["input", "generate", "review"];
     const activeIndex = Math.max(0, order.indexOf(activeStep));
     requesterProgress.querySelectorAll("[data-workflow-step]").forEach((item, index) => {
       item.classList.toggle("active", index === activeIndex);
@@ -1142,7 +1156,6 @@ Look at the two product images and choose the one you prefer. This task has no r
     resetGenerationMonitor();
     previewContainer?.classList.add("hidden");
     reviewEmptyState?.classList.remove("hidden");
-    shareCard?.classList.add("hidden");
     showToast(`The ${preset.groupLabel} example has been filled in.`);
   };
 
@@ -1240,7 +1253,6 @@ Look at the two product images and choose the one you prefer. This task has no r
     latestPsychologicalFactors = null;
     previewContainer?.classList.add("hidden");
     reviewEmptyState?.classList.remove("hidden");
-    shareCard?.classList.add("hidden");
     resetGenerationMonitor();
     if (aiLogBox) {
       aiLogBox.innerHTML = '<div class="ai-thought-line ai-thought-system">The input has been reset. Please enter new task information.</div>';
@@ -1279,7 +1291,6 @@ Look at the two product images and choose the one you prefer. This task has no r
     resetGenerationMonitor();
     previewContainer?.classList.add("hidden");
     reviewEmptyState?.classList.add("hidden");
-    shareCard?.classList.add("hidden");
 
     try {
       setGenerationStep("metadata", "active");
@@ -1423,7 +1434,7 @@ Look at the two product images and choose the one you prefer. This task has no r
       reviewEmptyState?.classList.add("hidden");
       setGenerationStep("render", "done");
       setWorkflowStep("review");
-      addThoughtLog("[Complete] You can review and edit the candidate and final messages yourself, then deploy the task with the current final messages.", "success");
+      addThoughtLog("[Complete] You can review and edit the candidate and final messages yourself.", "success");
       previewContainer?.scrollIntoView({ behavior: "smooth", block: "start" });
     } finally {
       isGenerating = false;
@@ -1517,62 +1528,6 @@ Look at the two product images and choose the one you prefer. This task has no r
     });
   };
 
-  // Publish Task Campaign
-  btnPublish.addEventListener("click", async () => {
-    if (!currentTask) return;
-    syncSelectedCandidateText();
-    const publishPayload = getTaskPayloadFromForm();
-
-    const tasks = JSON.parse(localStorage.getItem("agentic_tasks")) || {};
-    // Clean up temporary draft on formal publish
-    delete tasks["task-draft"];
-
-    currentTask.beforeText = finalBeforeTextBox.value || beforeTextBox.value;
-    currentTask.afterText = finalAfterTextBox.value || afterTextBox.value;
-    currentTask.finalBeforeText = currentTask.beforeText;
-    currentTask.finalAfterText = currentTask.afterText;
-    currentTask.timeLimitMinutes = taskTimeLimitBox.value.trim() || currentTask.timeLimitMinutes || "15";
-    currentTask.taskCategory = publishPayload.taskCategory;
-    currentTask.taskType = publishPayload.taskType;
-    currentTask.taskTypeLabel = publishPayload.taskTypeLabel;
-    currentTask.taskTypeReason = publishPayload.taskTypeReason;
-    currentTask.taskTypeCharacteristics = publishPayload.taskTypeCharacteristics;
-    currentTask.beforeCandidates = [...synthesizedBeforeOptions];
-    currentTask.afterCandidates = [...synthesizedAfterOptions];
-    currentTask.beforeCandidateFrames = [...synthesizedBeforeFrames];
-    currentTask.afterCandidateFrames = [...synthesizedAfterFrames];
-    currentTask.psychologicalFactors = latestPsychologicalFactors;
-    currentTask.structuredPrompt = latestStructuredPrompt;
-    currentTask.llmProvider = latestLLMProvider;
-    currentTask.llmModel = latestLLMModel;
-    currentTask.id = "task-" + Date.now();
-    currentTask.createdAt = new Date().toISOString();
-
-    tasks[currentTask.id] = currentTask;
-    try {
-      localStorage.setItem("agentic_tasks", JSON.stringify(tasks));
-    } catch {
-      showToast("Skipped the browser temporary save because the media size was too large.");
-    }
-
-    const serverSaved = await saveTaskToServer(currentTask);
-
-    const workerUrl = `${window.location.origin}${window.location.pathname}#worker?taskId=${currentTask.id}`;
-    shareLinkInput.value = workerUrl;
-    if (shareCreatedAt) {
-      shareCreatedAt.textContent = `Created ${new Date().toLocaleString("en-US", { hour12: false })}`;
-    }
-    const shareStatusText = document.getElementById("share-status-text");
-    if (shareStatusText) {
-      shareStatusText.textContent = serverSaved ? "Saved to server" : "Local link created";
-    }
-
-    shareCard.classList.remove("hidden");
-    setWorkflowStep("publish");
-    showToast(serverSaved ? "The worker-only link has been created." : "A link viewable on this device has been created. Saving to the server for cross-device sharing failed.");
-    shareCard.scrollIntoView({ behavior: "smooth", block: "end" });
-  });
-
   // Helper to ensure currentTask exists and sync draft
   const syncFormToDraft = () => {
     if (!currentTask) {
@@ -1633,18 +1588,6 @@ Look at the two product images and choose the one you prefer. This task has no r
       currentTask.afterText = finalAfterTextBox.value;
       currentTask.finalAfterText = finalAfterTextBox.value;
       saveDraftToStorage();
-    }
-  });
-
-  btnCopyLink.addEventListener("click", () => {
-    shareLinkInput.select();
-    navigator.clipboard.writeText(shareLinkInput.value);
-    showToast("The worker link has been copied to the clipboard.");
-  });
-
-  btnOpenWorker.addEventListener("click", () => {
-    if (shareLinkInput.value) {
-      window.open(shareLinkInput.value, "_blank");
     }
   });
 

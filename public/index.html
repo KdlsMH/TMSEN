@@ -7,7 +7,7 @@
   <meta name="description" content="An SDT-based Crowd Task Message Design System that designs before- and after-task messages by considering the worker's intrinsic motivation and task experience.">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/style.css?v=20260827-square-ui-v8">
+  <link rel="stylesheet" href="css/style.css?v=20260907-comments-v1">
 
   <!-- Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.321.0/font/lucide.min.css">
@@ -113,7 +113,7 @@
                 <h2 id="survey-evidence-title">Crowdworker Survey (N=120)</h2>
               </div>
             </div>
-            <p class="survey-evidence-summary"><strong>In our preliminary study, we surveyed 120 crowdworkers.</strong> The Core and Supporting Frames are determined from workers' preferred motivational framing for each task type.</p>
+            <p class="survey-evidence-summary">In our preliminary study, we surveyed 120 crowdworkers about the SDT messages they would prefer to receive before starting each task. The Core and Supporting Frames represent the first- and second-most preferred SDT frames for each task type, respectively.</p>
             <div class="survey-evidence-table-wrap" tabindex="0" aria-label="Table of survey-based frame priority by Task Type">
               <table class="survey-evidence-table">
                 <thead>
@@ -166,7 +166,6 @@
             <li><div class="how-step-copy"><span>Step 2</span><h3>Analyze task characteristics</h3><p>Check the core and supporting message strategies linked to the selected Task Type.</p></div><div class="mini-ui-preview"><small>Applied Message Strategy</small><div class="mini-support-row"><b>Competence</b><span>Core</span></div><div class="mini-support-row"><b>Relatedness</b><span>Supporting</span></div><p>Uses the fixed mapping for each Task Type as the message design criteria.</p></div></li>
             <li><div class="how-step-copy"><span>Step 3</span><h3>Generate strategy-based messages</h3><p>Generates Before / After candidate messages based on the core and supporting strategies.</p></div><div class="mini-ui-preview mini-candidates"><div><span class="candidate-frame-tag">Competence</span><p>Careful judgment improves data quality…</p></div><div><span class="candidate-frame-tag">Relatedness</span><p>The time and effort you gave…</p></div></div></li>
             <li><div class="how-step-copy"><span>Step 4</span><h3>Review and edit the message</h3><p>Check the applied core and supporting strategies, then select and edit the message.</p></div><div class="mini-ui-preview"><div class="mini-review-title"><i class="lucide-badge-check"></i><b>Competence</b><span>Core</span></div><p>Since careful judgment matters for this task, check the wording that recognizes the worker's judgment ability.</p><div class="mini-textarea">You can edit the final message directly.</div></div></li>
-            <li><div class="how-step-copy"><span>Step 5</span><h3>Deliver to the worker</h3><p>Generate the Worker Link. The worker experiences the before- and after-task messages.</p></div><div class="mini-ui-preview"><small>Worker access URL</small><div class="mini-share-link">https://…/#worker?taskId=… <i class="lucide-copy"></i></div><div class="mini-worker-flow"><span>Before</span><i class="lucide-arrow-right"></i><span>Task</span><i class="lucide-arrow-right"></i><span>After</span></div></div></li>
           </ol>
         </section>
 
@@ -182,7 +181,6 @@
             <li class="active" data-workflow-step="input" aria-current="step"><span>1</span><strong>Task Info</strong></li>
             <li data-workflow-step="generate"><span>2</span><strong>Generate Message</strong></li>
             <li data-workflow-step="review"><span>3</span><strong>Review Message</strong></li>
-            <li data-workflow-step="publish"><span>4</span><strong>Deploy to Worker</strong></li>
           </ol>
         </section>
 
@@ -208,11 +206,6 @@
                   </div>
                 </div>
               </div>
-              <div class="example-task-section" aria-labelledby="example-task-title">
-                <div class="example-task-heading"><strong id="example-task-title">Template</strong><span>Selecting a task type will auto-fill the input values.</span></div>
-                <div id="example-task-presets" class="test-case-presets" aria-label="Auto-fill example task by task type"></div>
-              </div>
-
               <div id="form-completion-card" class="form-completion-card" aria-live="polite">
                 <div><strong id="form-completion-text">Required fields 0 / 5</strong></div>
                 <p class="field-help" style="margin-top: 0.25rem;">Once you fill in the required fields, you can generate the message right away. Task information is also saved to the server when deployed.</p>
@@ -408,20 +401,12 @@ Check for pedestrians, vehicles, and obstacles in the image.
                     <div class="final-message-heading">
                       <span class="intervention-badge badge-final">Final Pre-Task Message</span>
                     </div>
-                    <div class="final-message-stack">
-                      <div class="final-message-layer final-message-layer-before">
-                        <div class="final-message-layer-header">
-                          <label for="final-before-text" class="final-message-label">
-                            <i class="lucide-play-circle"></i>Pre-task message
-                          </label>
-                        </div>
-                        <textarea id="final-before-text" class="intervention-text-box final-text-box" rows="8" aria-label="Final pre-task motivational message"></textarea>
-                      </div>
-                    </div>
+                    <textarea id="final-before-text" class="intervention-text-box final-text-box" rows="8" aria-label="Final pre-task motivational message"></textarea>
+                    <p class="final-message-guidance">Review the three candidate messages below, then edit and review the final message that will be delivered to workers.</p>
                   </div>
 
                   <div class="intervention-item">
-                    <span class="intervention-badge badge-before">3 Pre-Task Candidate Messages</span>
+                    <span class="intervention-badge badge-before">Candidate Messages</span>
                     <div id="before-options-select-group" class="option-select-grid" style="margin-bottom: 0.75rem;"></div>
                     <textarea id="before-text" class="intervention-text-box" rows="5" aria-label="Pre-task motivational intervention message" readonly aria-readonly="true"></textarea>
                   </div>
@@ -433,54 +418,16 @@ Check for pedestrians, vehicles, and obstacles in the image.
                     <div class="final-message-heading">
                       <span class="intervention-badge badge-final">Final Post-Task Message</span>
                     </div>
-                    <div class="final-message-stack">
-                      <div class="final-message-layer final-message-layer-after">
-                        <div class="final-message-layer-header">
-                          <label for="final-after-text" class="final-message-label">
-                            <i class="lucide-award"></i>Post-task message
-                          </label>
-                        </div>
-                        <textarea id="final-after-text" class="intervention-text-box final-text-box" rows="8" aria-label="Final post-task appreciation message"></textarea>
-                      </div>
-                    </div>
+                    <textarea id="final-after-text" class="intervention-text-box final-text-box" rows="8" aria-label="Final post-task message"></textarea>
                   </div>
 
-                  <div class="intervention-item">
+                  <div class="intervention-item" hidden aria-hidden="true">
                     <span class="intervention-badge badge-after">3 Post-Task Candidate Messages</span>
                     <div id="after-options-select-group" class="option-select-grid" style="margin-bottom: 0.75rem;"></div>
                     <textarea id="after-text" class="intervention-text-box" rows="5" aria-label="Post-task motivational intervention message" readonly aria-readonly="true"></textarea>
                   </div>
                 </div>
 
-                <button id="btn-publish" class="btn btn-teal" style="width: 100%;">
-                  <i class="lucide-link"></i>Generate Task Link
-                </button>
-
-                <!-- Worker Access Link Panel -->
-                <div id="share-card" class="share-container worker-access-panel hidden">
-                  <div class="worker-access-panel-header">
-                    <div>
-                      <h4><i class="lucide-link"></i>Worker-only Link</h4>
-                      <p>Sharing this link lets the worker go straight to the task without passing through the requester screen.</p>
-                    </div>
-                    <span id="share-status-text" class="worker-access-status">Link created</span>
-                  </div>
-
-                  <label for="share-link-input" class="worker-access-label">Worker access URL</label>
-                  <div class="share-link-group">
-                    <input type="text" id="share-link-input" class="share-link-input" readonly value="">
-                    <button id="btn-copy-link" class="btn" title="Copy link"><i class="lucide-copy"></i></button>
-                  </div>
-
-                  <div class="worker-access-meta">
-                    <span><i class="lucide-check-circle2"></i> Reflects the current final message and task settings</span>
-                    <span id="share-created-at"></span>
-                  </div>
-
-                  <button id="btn-open-worker" class="btn btn-primary" style="margin-top: 0.25rem;">
-                    <i class="lucide-external-link"></i>Preview Worker Screen
-                  </button>
-                </div>
               </div>
             </div>
           </div>
@@ -631,9 +578,6 @@ Check for pedestrians, vehicles, and obstacles in the image.
 
         <!-- Worker Phase 3: Post-Task completion screen -->
         <div id="worker-post-task" class="glass-card hidden" style="text-align: center; padding: 3rem 2rem;">
-          <div class="success-header-circle">
-            <i class="lucide-award"></i>
-          </div>
 
           <h2 class="gradient-title" style="font-size: 1.8rem; margin-bottom: 0.5rem;">Task Complete!</h2>
           <p class="subtitle" style="margin-bottom: 1.5rem;">The valuable data you submitted has been securely recorded in the research database.</p>
@@ -662,8 +606,8 @@ Check for pedestrians, vehicles, and obstacles in the image.
 
   <!-- App Custom Logic Scripts -->
   <script>window.APP_LANG = "en";</script>
-  <script src="js/task-types.js?v=20260827-square-ui-v6"></script>
-  <script src="js/generator.js?v=20260827-square-ui-v6"></script>
-  <script src="js/app.js?v=20260827-square-ui-v6"></script>
+  <script src="js/task-types.js?v=20260829-relatedness-v1"></script>
+  <script src="js/generator.js?v=20260829-relatedness-v1"></script>
+  <script src="js/app.js?v=20260907-comments-v1"></script>
 </body>
 </html>
