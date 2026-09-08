@@ -8,6 +8,31 @@ document.addEventListener("DOMContentLoaded", () => {
   // Initialize AI Generator
   const aiGenerator = new AgenticMotivationGenerator();
 
+  const RECEIPT_OCR_PSYCHOLOGICAL_BURDENS = [
+    "High repetitive fatigue and visual focus burden",
+    "Sustained attention required when comparing OCR fields with receipt images",
+    "Uncertainty when receipt text is blurred, cropped, or unreadable"
+  ];
+  const RECEIPT_OCR_MOTIVATIONAL_FACTORS = [
+    "Careful corrections directly improve OCR accuracy and reliability",
+    "Clear criteria support confidence in the worker's judgment",
+    "Workers can mark unreadable fields as Unable to verify instead of guessing",
+    "The reviewed data contributes to more reliable document-processing services"
+  ];
+  const isReceiptOcrTask = (payload = {}) => {
+    const context = [
+      payload.title,
+      payload.description,
+      payload.objective,
+      payload.socialImpact,
+      payload.workerContext
+    ].filter(Boolean).join(" ").toLowerCase();
+    return context.includes("receipt") && context.includes("ocr");
+  };
+  const isPlaceholderFactorList = items => Array.isArray(items) && items.some(item =>
+    /^(?:burden the worker may feel|factors that can be used to support motivation)$/i.test(String(item || "").trim())
+  );
+
   // App State
   let currentTask = null;
   let activeWorkerTask = null;
@@ -752,7 +777,8 @@ Look at the two product images and choose the one you prefer. This task has no r
     return { messages, labels: [...BEFORE_STRATEGIES], frames: [...BEFORE_STRATEGIES], validation };
   };
 
-  const normalizeGenerationResult = (raw, fallback, title = "") => {
+  const normalizeGenerationResult = (raw, fallback, payload = {}) => {
+    const title = typeof payload === "string" ? payload : payload.title || "";
     const fallbackBeforeMessages = extractOptionMessages(fallback.beforeOptions);
     const fallbackAfterMessages = extractOptionMessages(fallback.afterOptions);
     const normalizedBefore = normalizeBeforeCandidates(raw.beforeOptions, fallback);
@@ -793,6 +819,17 @@ Look at the two product images and choose the one you prefer. This task has no r
     psychologicalFactors.reviewCriteria = psychologicalFactors.reviewCriteria || raw.reviewCriteria || fallback.psychologicalFactors?.reviewCriteria || fallback.reviewCriteria || [];
     psychologicalFactors.psychologicalBurdens = psychologicalFactors.psychologicalBurdens || raw.psychologicalBurden || [];
     psychologicalFactors.motivationalFactors = psychologicalFactors.motivationalFactors || raw.motivationalOpportunity || [];
+
+    if (isPlaceholderFactorList(psychologicalFactors.psychologicalBurdens)) {
+      psychologicalFactors.psychologicalBurdens = [...(fallback.psychologicalFactors?.psychologicalBurdens || fallback.psychologicalBurden || [])];
+    }
+    if (isPlaceholderFactorList(psychologicalFactors.motivationalFactors)) {
+      psychologicalFactors.motivationalFactors = [...(fallback.psychologicalFactors?.motivationalFactors || fallback.motivationalOpportunity || [])];
+    }
+    if (typeof payload !== "string" && isReceiptOcrTask(payload)) {
+      psychologicalFactors.psychologicalBurdens = [...RECEIPT_OCR_PSYCHOLOGICAL_BURDENS];
+      psychologicalFactors.motivationalFactors = [...RECEIPT_OCR_MOTIVATIONAL_FACTORS];
+    }
 
     // Use the API's own naturally-written final text directly. Do not let the
     // local rule-based generator (aiGenerator) recompose or substitute it —
@@ -1362,7 +1399,7 @@ Look at the two product images and choose the one you prefer. This task has no r
       }
 
       setGenerationStep("render", "active");
-      const results = normalizeGenerationResult(rawResults, fallbackResults, payload.title);
+      const results = normalizeGenerationResult(rawResults, fallbackResults, payload);
       const validationPassed = Object.values(results.generationValidation || {}).every(Boolean);
       if (!validationPassed) {
         addThoughtLog("[Message Validation] Some details may differ from the fine-grained rules, but the API's own output is used as-is.", "warning");

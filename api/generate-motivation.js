@@ -25,6 +25,28 @@ const resolveAIProvider = () => {
 
 const clean = (value) => String(value || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
 
+const RECEIPT_OCR_PSYCHOLOGICAL_BURDENS = [
+  "High repetitive fatigue and visual focus burden",
+  "Sustained attention required when comparing OCR fields with receipt images",
+  "Uncertainty when receipt text is blurred, cropped, or unreadable"
+];
+const RECEIPT_OCR_MOTIVATIONAL_FACTORS = [
+  "Careful corrections directly improve OCR accuracy and reliability",
+  "Clear criteria support confidence in the worker's judgment",
+  "Workers can mark unreadable fields as Unable to verify instead of guessing",
+  "The reviewed data contributes to more reliable document-processing services"
+];
+const isReceiptOcrTask = (payload = {}) => {
+  const context = [
+    payload.title,
+    payload.description,
+    payload.objective,
+    payload.socialImpact,
+    payload.workerContext
+  ].filter(Boolean).join(" ").toLowerCase();
+  return context.includes("receipt") && context.includes("ocr");
+};
+
 const json = (res, status, payload) => {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -535,6 +557,10 @@ const applyGenerationMetadata = (parsed, payload) => {
       messageLength: TaskTypeConfig.MESSAGE_LENGTH_EVIDENCE
     }
   };
+  if (isReceiptOcrTask(payload)) {
+    parsed.psychologicalFactors.psychologicalBurdens = [...RECEIPT_OCR_PSYCHOLOGICAL_BURDENS];
+    parsed.psychologicalFactors.motivationalFactors = [...RECEIPT_OCR_MOTIVATIONAL_FACTORS];
+  }
   return parsed;
 };
 
