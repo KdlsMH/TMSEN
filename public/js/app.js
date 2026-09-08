@@ -10,13 +10,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const RECEIPT_OCR_PSYCHOLOGICAL_BURDENS = [
     "High repetitive fatigue and visual focus burden",
-    "Sustained attention required when comparing OCR fields with receipt images",
-    "Uncertainty when receipt text is blurred, cropped, or unreadable"
+    "Sustained attention required when comparing OCR fields with receipt images"
   ];
   const RECEIPT_OCR_MOTIVATIONAL_FACTORS = [
     "Careful corrections directly improve OCR accuracy and reliability",
-    "Clear criteria support confidence in the worker's judgment",
-    "Workers can mark unreadable fields as Unable to verify instead of guessing",
     "The reviewed data contributes to more reliable document-processing services"
   ];
   const isReceiptOcrTask = (payload = {}) => {
